@@ -1,21 +1,18 @@
 import {
   AbsoluteFill,
   Easing,
+  Img,
   Interactive,
   interpolate,
   Sequence,
+  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
 import { Carrot } from "./Carrot";
 import { FONT_FAMILY } from "./font";
-import { Garden } from "./Garden";
 import { Machine } from "./Machine";
-import { PandiPlaceholder } from "./PandiPlaceholder";
-
-type Props = {
-  readonly showPlaceholderLabels: boolean;
-};
+import { Pandi } from "./Pandi";
 
 const Question: React.FC = () => {
   const frame = useCurrentFrame();
@@ -28,6 +25,7 @@ const Question: React.FC = () => {
           marginTop: 48,
           padding: "10px 56px",
           borderRadius: 60,
+          boxShadow: "0 10px 28px rgba(60, 50, 110, 0.22)",
           backgroundColor: "#ffffff",
           color: "#4b4385",
           fontSize: 84,
@@ -52,17 +50,18 @@ const Question: React.FC = () => {
 };
 
 /** 20 saniyelik deneme sahnesi. Kamera sabit; ses henüz yok. */
-export const PandiColorMachineTest: React.FC<Props> = ({
-  showPlaceholderLabels,
-}) => {
+export const PandiColorMachineTest: React.FC = () => {
   const { fps } = useVideoConfig();
 
   return (
     <AbsoluteFill
       style={{ fontFamily: FONT_FAMILY, backgroundColor: "#eef0f3" }}
     >
-      <Sequence name="Arka plan (geçici)">
-        <Garden />
+      <Sequence name="Renksiz bahçe">
+        <Img
+          src={staticFile("assets/background/garden.png")}
+          style={{ width: 1920, height: 1080 }}
+        />
       </Sequence>
       <Sequence name="Havuç">
         <Carrot />
@@ -70,8 +69,8 @@ export const PandiColorMachineTest: React.FC<Props> = ({
       <Sequence name="Boya makinesi">
         <Machine />
       </Sequence>
-      <Sequence name="Pandi (geçici)">
-        <PandiPlaceholder showLabel={showPlaceholderLabels} />
+      <Sequence name="Pandi">
+        <Pandi />
       </Sequence>
       <Sequence name="Soru" from={3 * fps} durationInFrames={6 * fps}>
         <Question />

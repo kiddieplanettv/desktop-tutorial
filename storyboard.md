@@ -8,9 +8,9 @@ Renk turu: **kırmızı + sarı = turuncu** (havuç) · Kamera: sabit · Ses: he
 | Bölge | Yaklaşık alan (px) | İçerik |
 | --- | --- | --- |
 | Üst orta | x 155–1765, y 48–175 | Soru metni (yalnızca 3–9 sn) |
-| Sol | x 170–550, y 380–940 | Pandi |
-| Orta | x 650–1230, y 214–926 | Makine; üstte iki tüp, ortada şeffaf hazne |
-| Sağ | x 1460–1720, y 285–940 | Havuç ve saksısı |
+| Sol | x 125–590, y 265–945 | Pandi (el uzatınca x 620'ye kadar) |
+| Orta | x 650–1410, y 185–930 | Makine; üstte iki tüp, ortada şeffaf hazne |
+| Sağ | x 1450–1735, y 290–945 | Havuç ve saksısı |
 
 Bahçe renksizdir. Renkli olan öğeler: boyalar, Pandi'nin papyonu ve boyanan havuç.
 Makine açık lila; boya renkleriyle yarışmaz.
@@ -19,12 +19,12 @@ Makine açık lila; boya renkleriyle yarışmaz.
 
 | Süre | Kare | Görüntü | Pandi | Kodla yapılan hareket |
 | --- | --- | --- | --- | --- |
-| 0–3 sn | 0–89 | Renksiz havuç, soluk tüpler | Havuca bakar, göz kırpar | Nefes alma, göz kırpma |
-| 3–6 sn | 90–179 | Önce kırmızı, sonra sarı tüp belirginleşir; soru görünür | Tüplere bakar, eliyle makineyi gösterir, konuşur | Tüplerde büyüme ve ışıma, metin girişi |
+| 0–3 sn | 0–89 | Renksiz havuç, soluk tüpler | Havuca bakar, göz kırpar | Nefes alma, göz kırpma, hafif salınım |
+| 3–6 sn | 90–179 | Önce kırmızı, sonra sarı tüp belirginleşir; soru görünür | Tüplere bakar, eliyle makineyi gösterir, heceleri ağzıyla söyler | Tüplerde büyüme ve ışıma, metin girişi |
 | 6–9 sn | 180–269 | Boş haznede “?”; başka yeni öğe yok | İzleyiciye bakar, başını eğer, bekler | “?” çok yavaş nefes alır |
-| 9–12 sn | 270–359 | Boyalar borulardan hazneye akar, karışıp turuncu olur | Hazneyi izler | Tüpler boşalır, hazne dolar, renkler karışır |
+| 9–12 sn | 270–359 | Boyalar borulardan hazneye akar, karışıp turuncu olur | Hazneyi izler; renk değişince kaşları kalkar, hayret eder | Tüpler boşalır, hazne dolar, renkler karışır |
 | 12–17 sn | 360–509 | Turuncu boya havucu yukarıdan aşağı yavaşça boyar | Havucu izler | Hazne boşalır, boya sınırı aşağı iner |
-| 17–20 sn | 510–599 | Turuncu havuç büyür, arkasında sıcak ışık | Kollarını kaldırır, güler, zıplar | Havuç vurgusu, zıplama |
+| 17–20 sn | 510–599 | Turuncu havuç büyür, arkasında sıcak ışık | Kollarını açar, güler, giderek alçalan üç kez zıplar | Havuç vurgusu, zıplama |
 
 ## Metin ve seslendirme
 
@@ -34,9 +34,18 @@ Makine açık lila; boya renkleriyle yarışmaz.
 
 3–5 yaş grubu çoğunlukla okuyamaz; soru asıl olarak seslendirmeyle taşınacak.
 
-## Açık kararlar
+## Kararlaştırılanlar
 
-1. Havucun yaprakları bu turda renksiz kalıyor; yeşil (mavi + sarı) ayrı bir tur
-   olabilir. İstenirse yapraklar baştan yeşil yapılır.
-2. Bu sahnede yalnızca Pandi var. Yardımcı hayvanların kim olacağı ve bu denemede
-   görünüp görünmeyeceği seçilecek.
+- Yapraklar bu turda gri kalır; mavi + sarı turunda yeşil olur.
+- Bu denemede yalnızca Pandi vardır.
+
+## Sonraki turlar için kadro önerisi (onay bekliyor)
+
+| Tur | Boyanan | Pandi'ye eşlik eden |
+| --- | --- | --- |
+| Kırmızı + sarı = turuncu | Havucun gövdesi | Pıtı (havucu seven tavşan) |
+| Mavi + sarı = yeşil | Aynı havucun yaprakları | Lila ve Pamuk |
+| Kırmızı + mavi = mor | Üzüm veya çiçek | Fındık |
+| Final | Bütün bahçe renklenir | Limon ve bir ana yardımcı |
+
+Deneme sahnesi yalnızca Pandi'yle kalır; Pıtı, tur tam videoya alınırken eklenir.

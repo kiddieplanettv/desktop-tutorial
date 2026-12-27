@@ -1,86 +1,66 @@
-# Görsel listesi – 20 saniyelik deneme sahnesi
+# Görsel listesi
 
-> **PANDİ İÇİN REFERANS GÖRSEL BEKLENİYOR.** Depoda panda görseli yok. Önizlemedeki
-> panda geçici bir çizimdir, nihai tasarım değildir.
+Dosya yolları `video/public/assets/` klasörüne göredir.
+Durum: ✅ hazır · 🔜 planlandı, henüz yapılmadı
 
-Durum: ❌ yok · 🟡 kodda geçici çizim var · ✅ hazır
+## 1. Pandi (✅) – 1254×1254 ortak tuval, hepsi hizalı
 
-## 0. Önce gereken: Pandi referansı
+Katmanlar referans görselin kendi piksellerinden `tools/split_pandi.py` ile
+ayrıldı; yalnızca referansta örtülü kalan yerler çevre dokuyla tamamlandı.
+Çizim sırası aşağıdaki gibidir.
 
-| Dosya | Boyut | Amaç | Durum |
-| --- | --- | --- | --- |
-| `pandi/reference.png` | en az 2048×2048 | Tam boy, önden, kırmızı papyonlu, sade fonda. Tüm katmanlar buna göre hazırlanır | ❌ sizden bekleniyor |
+| Dosya | Hareket |
+| --- | --- |
+| `pandi/reference.png` | Özgün tasarım; sahnede kullanılmaz |
+| `pandi/torso.png` | Omuzların arkasındaki dolgu |
+| `pandi/arm-left.png`, `pandi/arm-right.png` | Omuzdan döner (478,722 ve 812,705) |
+| `pandi/body.png` | Göbek ve bacaklar; nefes, zıplama |
+| `pandi/head.png` | Boyundan eğilir (660,640) |
+| `pandi/mouth-0…8.png` | 240×228, konum (590,440); kapalıdan tam açığa |
+| `pandi/mouth-round.png` | Aynı ölçü; o, ö, u, ü sesleri |
+| `pandi/eyes-white.png` | Göz akları |
+| `pandi/iris-left.png`, `pandi/iris-right.png` | Bakış yönü |
+| `pandi/eyelids.png` | Göz kırpma, gülen göz |
+| `pandi/brow-left.png`, `pandi/brow-right.png` | Kaş kaldırma |
+| `pandi/bowtie.png` | Kırmızı papyon |
 
-## Teknik kurallar
+Sınırlar: kollar omuzdan tek parça döner (dirsek yok), en çok yaklaşık 65° kalkar.
+Yürüme veya arkasını dönme için yeni görseller gerekir.
 
-- Klasör: `video/public/assets/`. Dosya yolları bu klasöre göredir.
-- Katmanlar: PNG, gerçek şeffaflık (alfa), sRGB. Zemin gölgesi görsele gömülmez.
-- Pandi'nin tüm katmanları **aynı 1600×2000 tuvalde ve aynı hizada** verilir;
-  üst üste konunca eksiksiz Pandi oluşur.
-- Örtüşen yerler (omuz, boyun, göz altı) boş bırakılmaz, arkası da boyanır.
-- Işık sol üstten; `karakterler/` klasöründeki yumuşak 3D görünümle uyumlu.
+## 2. Sahne (✅) – Blender ile `tools/render_scene.py`
 
-## 1. Pandi katmanları (1600×2000, şeffaf)
-
-| Dosya | Amaç | Durum |
+| Dosya | Boyut | İçerik |
 | --- | --- | --- |
-| `pandi/body.png` | Gövde ve bacaklar; kol, baş, papyon yok | 🟡 |
-| `pandi/bowtie.png` | Kırmızı papyon | 🟡 |
-| `pandi/head.png` | Baş ve kulaklar; göz çukurları boş, ağız yok | 🟡 |
-| `pandi/arm-left.png` | Sol kol; omuzdan döner | 🟡 |
-| `pandi/arm-right.png` | Sağ kol; omuzdan döner, makineyi gösterir | 🟡 |
-| `pandi/eyes-white.png` | Göz akları | 🟡 |
-| `pandi/pupil-left.png`, `pandi/pupil-right.png` | Bakış yönü için ayrı göz bebekleri | 🟡 |
-| `pandi/eyes-closed.png` | Göz kırpma | 🟡 |
-| `pandi/eyes-happy.png` | Sevinçte kısılmış gözler | 🟡 |
-| `pandi/mouth-smile.png` | Kapalı gülümseme (varsayılan) | 🟡 |
-| `pandi/mouth-small.png` | Konuşma: az açık | 🟡 |
-| `pandi/mouth-open.png` | Konuşma: “a” | 🟡 |
-| `pandi/mouth-round.png` | Konuşma: “o / u” | ❌ |
-| `pandi/mouth-joy.png` | Büyük sevinç gülüşü | 🟡 |
+| `background/garden.png` | 1920×1080, opak | Renksiz bahçe |
+| `machine/body.png` | 1920×1080, şeffaf | Makine gövdesi, oyuk hazne |
+| `machine/front.png` | 1920×1080, şeffaf | Sıvının önündeki çerçeve, kapaklar, nozul |
+| `carrot/body-gray.png`, `carrot/body-orange.png` | 800×1560, şeffaf | Aynı havuç, iki renk |
+| `carrot/leaves-gray.png` | 800×1560, şeffaf | Gri yapraklar |
+| `carrot/pot.png` | 800×1560, şeffaf | Saksı |
 
-## 2. Arka plan
+Tüp camları, borular, bütün sıvılar, “?”, ışık ve parıltılar kodla çizilir.
 
-| Dosya | Boyut | Amaç | Durum |
-| --- | --- | --- | --- |
-| `background/sky.png` | 1920×1080, opak | Renksiz gökyüzü | 🟡 |
-| `background/garden-far.png` | 1920×1080, şeffaf | Uzak tepeler, ağaçlar | 🟡 |
-| `background/ground.png` | 1920×1080, şeffaf | Çimen zemin | 🟡 |
-| `background/foreground.png` | 1920×1080, şeffaf | Alt köşelerde yaprak ve çiçek | ❌ isteğe bağlı |
+## 3. Yardımcılar – tek parça görseller hazır, katmanlar planlandı
 
-Bahçe tam gri değil, çok açık ve soluk tonlarda olmalı; ürkütücü görünmemeli.
+Tek parça, şeffaf, 1254×1254: ✅ `helpers/lila.png`, `helpers/pamuk.png`,
+`helpers/findik.png`, `helpers/piti.png`, `helpers/limon.png`
 
-## 3. Makine
-
-Tüpler, hazne, borular, sıvılar ve “?” kodla çizilir; bunlar için görsel gerekmez.
-
-| Dosya | Boyut | Amaç | Durum |
-| --- | --- | --- | --- |
-| `machine/body.png` | 1400×1400, şeffaf | Makine gövdesi; hazne penceresi boş, içinde sıvı yok | 🟡 |
-| `machine/glass-overlay.png` | 1400×1400, şeffaf | Cam parlaması; sıvının üstüne gelir, `body.png` ile hizalı | 🟡 |
-
-## 4. Havuç (900×1600, şeffaf, dosyalar birbirine hizalı)
-
-| Dosya | Amaç | Durum |
+| Karakter | Ayrılacak katmanlar (🔜) | Not |
 | --- | --- | --- |
-| `carrot/body-gray.png` | Renksiz havuç gövdesi | 🟡 |
-| `carrot/body-orange.png` | Aynı gövdenin turuncusu; kod yukarıdan aşağı açar | 🟡 |
-| `carrot/leaves-gray.png` | Renksiz yapraklar | 🟡 |
-| `carrot/pot.png` | Saksı | 🟡 |
+| Hepsi | baş, göz akı, 2 iris, göz kapağı, 2 kaş, ağız dizisi | Pandi'yle aynı yöntem |
+| Lila (inek) | + 2 kulak, kuyruk, gövde | Dört ayak üstünde; kol hareketi yok |
+| Pamuk (kuzu) | + 2 kulak, kuyruk, gövde | Dört ayak üstünde; kol hareketi yok |
+| Fındık (maymun) | + 2 kol, kuyruk, gövde | Pandi gibi işaret edebilir |
+| Pıtı (tavşan) | + 2 kol, 2 kulak, gövde | Kulaklar tepkide oynar |
+| Limon (ördek) | + 2 kanat, gaganın alt parçası, gövde | Ağız yerine gaga açılır |
 
-## 5. Yardımcı hayvanlar (seçim bekliyor)
+## 4. Mavi + sarı turu (🔜)
 
-`karakterler/` klasöründeki üç çiftlik hayvanı aday. Hepsi 1254×1254 ve arka planı
-görsele gömülü; doğrudan kullanılamaz. Özgün dosyalar değiştirilmeyecek.
+| Dosya | Boyut | İçerik |
+| --- | --- | --- |
+| `carrot/leaves-green.png` | 800×1560, şeffaf | Gri yapraklarla aynı modelin yeşili |
 
-| Dosya | Boyut | Kaynak | Durum |
-| --- | --- | --- | --- |
-| `helpers/cow.png` | 1254×1254, şeffaf | `Neşeli Mor Benekli İnek.png` | ❌ fon ayrılmalı |
-| `helpers/lamb.png` | 1254×1254, şeffaf | `Neşeli Çiftlikte Dans Eden Kuzu.png` | ❌ fon ayrılmalı |
-| `helpers/monkey.png` | 1254×1254, şeffaf | `Neşeli Çiftlikte Zıplayan Maymun.png` | ❌ fon ayrılmalı |
+## 5. Ses (🔜)
 
-Göz ve ağız hareketi istenirse bu hayvanlar da Pandi gibi katmanlara ayrılmalı.
-
-## 6. Ses (sonraki aşama)
-
-Müzik, seslendirme ve efektler zamanlama onaylandıktan sonra listelenecek.
+Pandi'nin sesi, müzik ve efektler zamanlama onaylandıktan sonra eklenecek. Ağız
+hareketi şu an cümlenin hecelerine göre; gerçek kayda göre yeniden ayarlanacak.

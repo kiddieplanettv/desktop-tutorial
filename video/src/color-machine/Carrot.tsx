@@ -1,86 +1,198 @@
-import { useCurrentFrame } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
 import { BEATS, COLORS, ease } from "./timing";
 
-const BODY =
-  "M-122 0 C-134 -72 134 -72 122 0 C118 150 62 310 0 390 C-62 310 -118 150 -122 0Z";
+// Görsel alanı: tools/render_scene.py içindeki kırpma ile aynı.
+const BOX = { left: 1390, top: 190, width: 400, height: 780 };
+const TOP = 295; // havuç omzu (kutu içi y)
+const SOIL = 662; // toprağa girdiği yer
+
+const Layer: React.FC<{
+  readonly name: string;
+  readonly style?: React.CSSProperties;
+}> = ({ name, style }) => (
+  <Img
+    src={staticFile(`assets/carrot/${name}.png`)}
+    style={{
+      position: "absolute",
+      left: 0,
+      top: 0,
+      width: BOX.width,
+      height: BOX.height,
+      ...style,
+    }}
+  />
+);
+
+/** Boyanın alt sınırı: yavaşça inen, birkaç damlası öne geçen dalgalı kenar. */
+const paintEdge = (frame: number, edge: number) => {
+  const points: string[] = [];
+  for (let x = 60; x <= 340; x += 7) {
+    const drip =
+      Math.max(0, Math.sin(x / 13 + 0.8)) ** 3 * 22 +
+      Math.max(0, Math.sin(x / 29 + 2)) ** 2 * 14;
+    const y = edge + drip + Math.sin(x / 24 + frame / 13) * 4;
+    points.push(`${x} ${y.toFixed(1)}`);
+  }
+  return points;
+};
 
 /**
- * GEÇİCİ çizim: renksiz havuç + yukarıdan aşağı ilerleyen turuncu boya.
- * Yapraklar renksiz kalır; yeşil, sonraki bir turun rengi.
+ * Havucun gövdesi yukarıdan aşağı turuncuya boyanır.
+ * Yapraklar gri kalır: mavi + sarı turunda yeşil olacak.
  */
 export const Carrot: React.FC = () => {
   const frame = useCurrentFrame();
-  const edge = ease(frame, [BEATS.paint + 24, BEATS.celebrate - 8], [-75, 420]);
-  const wave = (phase: number) => Math.sin(frame / 10 + phase) * 9;
-  const cheer = ease(
+  const edge = ease(
     frame,
-    [BEATS.celebrate, BEATS.celebrate + 16, BEATS.celebrate + 30],
-    [1, 1.16, 1.12],
+    [BEATS.paint + 26, BEATS.celebrate - 14],
+    [TOP - 40, SOIL + 12],
   );
-  const glow = ease(frame, [BEATS.celebrate, BEATS.celebrate + 20], [0, 1]);
+  const points = paintEdge(frame, edge);
+  const wet = ease(
+    frame,
+    [BEATS.paint + 26, BEATS.paint + 40, BEATS.celebrate - 20, BEATS.celebrate],
+    [0, 1, 1, 0],
+  );
+  const pop = ease(
+    frame,
+    [
+      BEATS.celebrate,
+      BEATS.celebrate + 10,
+      BEATS.celebrate + 18,
+      BEATS.celebrate + 26,
+    ],
+    [0, 1, 0.6, 0.72],
+  );
+  const glow = ease(frame, [BEATS.celebrate, BEATS.celebrate + 24], [0, 1]);
+  const sway = Math.sin(frame / 25) * 0.7 + Math.sin(frame / 6) * glow * 0.8;
 
   return (
-    <svg width={1920} height={1080} viewBox="0 0 1920 1080">
-      <defs>
-        <radialGradient id="carrot-glow">
-          <stop offset="0" stopColor="#fff3c4" />
-          <stop offset="0.5" stopColor="#ffe9a0" stopOpacity={0.75} />
-          <stop offset="1" stopColor="#ffe9a0" stopOpacity={0} />
-        </radialGradient>
-        <linearGradient id="carrot-shade" x1="0" x2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity={0.35} />
-          <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
-          <stop offset="1" stopColor="#000" stopOpacity={0.16} />
-        </linearGradient>
-        <clipPath id="painted">
-          <path
-            d={`M-160 -90 H160 V${edge + wave(0)} C 80 ${edge + 16 + wave(2)} -60 ${edge - 14 + wave(4)} -160 ${edge + wave(5)}Z`}
-          />
-        </clipPath>
-      </defs>
-      <circle
-        cx={1590}
-        cy={640}
-        r={420}
-        fill="url(#carrot-glow)"
-        opacity={glow}
-      />
-      <ellipse cx={1590} cy={925} rx={150} ry={26} fill="#000" opacity={0.14} />
-      <g
+    <AbsoluteFill>
+      <div
         style={{
-          translate: "1590px 540px",
-          scale: String(cheer),
-          transformOrigin: "0px 380px",
+          position: "absolute",
+          left: 1590 - 480,
+          top: 590 - 480,
+          width: 960,
+          height: 960,
+          opacity: glow * 0.95,
+          scale: String(0.8 + glow * 0.2),
+          background:
+            "radial-gradient(circle, #fffbe8 0%, #fff0bd 28%, rgba(255,236,176,0.45) 48%, rgba(255,236,176,0) 70%)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 1475,
+          top: 917,
+          width: 270,
+          height: 48,
+          borderRadius: "50%",
+          backgroundColor: "#2c3036",
+          filter: "blur(11px)",
+          opacity: 0.48,
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          ...BOX,
+          transformOrigin: "200px 755px",
+          scale: String(1 + pop * 0.13),
         }}
       >
-        <g fill="#c3c8cc" stroke="#aab0b5" strokeWidth={5}>
-          <path d="M0 -30 C-110 -90 -130 -170 -95 -215 C-40 -180 -10 -110 0 -30Z" />
-          <path d="M0 -30 C110 -90 130 -170 95 -215 C40 -180 10 -110 0 -30Z" />
-          <path d="M0 -30 C-45 -120 -40 -210 0 -255 C40 -210 45 -120 0 -30Z" />
-        </g>
-        <path d={BODY} fill="#cfd3d6" />
-        <g clipPath="url(#painted)">
-          <path d={BODY} fill={COLORS.orange} />
-        </g>
-        <path d={BODY} fill="url(#carrot-shade)" />
-        <g
-          stroke="#000"
-          strokeOpacity={0.16}
-          strokeWidth={8}
-          strokeLinecap="round"
-          fill="none"
+        <Layer name="pot" />
+        <div
+          style={{
+            position: "absolute",
+            width: BOX.width,
+            height: BOX.height,
+            transformOrigin: `200px ${SOIL}px`,
+            rotate: `${sway}deg`,
+          }}
         >
-          <path d="M-108 70 Q-80 82 -52 76" />
-          <path d="M96 130 Q68 142 44 134" />
-          <path d="M-76 200 Q-52 212 -30 204" />
-        </g>
-      </g>
-      <path
-        d="M1500 850 H1680 L1660 925 Q1658 940 1640 940 H1540 Q1522 940 1520 925Z"
-        fill="#e6e2f8"
-        stroke="#a79dd9"
-        strokeWidth={6}
-      />
+          <Layer name="leaves-gray" />
+          <div
+            style={{
+              position: "absolute",
+              width: BOX.width,
+              height: BOX.height,
+              clipPath: `path("M0 0 H400 V${SOIL - 6} H270 Q200 ${SOIL + 16} 130 ${SOIL - 6} H0Z")`,
+            }}
+          >
+            <Layer name="body-gray" />
+            <Layer
+              name="body-orange"
+              style={{
+                filter: "brightness(1.18) saturate(1.3)", // boya rengiyle eşle
+                clipPath: `path("M60 0 L${points.join(" L")} L340 0Z")`,
+              }}
+            />
+            {/* Islak boya parıltısı: yalnızca havucun üstünde görünür */}
+            <svg
+              width={BOX.width}
+              height={BOX.height}
+              style={{
+                position: "absolute",
+                opacity: wet,
+                maskImage: `url(${staticFile("assets/carrot/body-orange.png")})`,
+                maskSize: "100% 100%",
+              }}
+              fill="none"
+              strokeLinejoin="round"
+            >
+              <path
+                d={`M${points.join(" L")}`}
+                stroke={COLORS.orangeDark}
+                strokeWidth={9}
+                strokeOpacity={0.55}
+              />
+              <path
+                d={`M${points.join(" L")}`}
+                stroke="#ffd9a3"
+                strokeWidth={4}
+                strokeOpacity={0.85}
+                style={{ translate: "-1px -7px" }}
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+      <Sparkles />
+    </AbsoluteFill>
+  );
+};
+
+const SPARKLES = [
+  [1395, 420, 34, 4],
+  [1790, 380, 42, 10],
+  [1420, 720, 26, 18],
+  [1815, 640, 30, 24],
+  [1455, 260, 28, 32],
+  [1745, 215, 34, 40],
+] as const;
+
+const Sparkles: React.FC = () => {
+  const frame = useCurrentFrame() - BEATS.celebrate;
+  if (frame < 0) {
+    return null;
+  }
+  return (
+    <svg width={1920} height={1080} style={{ position: "absolute" }}>
+      {SPARKLES.map(([x, y, size, delay]) => {
+        const t = Math.max(0, frame - delay);
+        const s = Math.abs(Math.sin((t / 34) * Math.PI)) * size;
+        return (
+          <path
+            key={x}
+            d={`M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}Z`}
+            fill="#fffdf2"
+            stroke="#ffe08a"
+            strokeWidth={2}
+          />
+        );
+      })}
     </svg>
   );
 };

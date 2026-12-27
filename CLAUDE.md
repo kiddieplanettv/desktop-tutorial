@@ -18,12 +18,26 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 - İlk denemede kamera sabit.
 - Müzik ve seslendirme, zamanlama oturduktan sonra eklenir.
 
+## Karakterler (kullanıcının verdiği set esastır)
+
+- **Pandi** – ana karakter. Kırmızı papyonu, yüzü ve vücut oranları korunur.
+- **Ana yardımcılar:** Lila (mor benekli inek), Pamuk (kuzu), Fındık (maymun).
+- **Çeşitlilik için:** Pıtı (tavşan), Limon (ördek).
+- Hepsi aynı anda gösterilmez; her renk turunda Pandi'ye **bir veya iki** yardımcı
+  eşlik eder. İlk 20 saniyelik denemede yalnızca Pandi vardır.
+- Yeni üretilen her görsel bu setin yumuşak, kürklü 3D tarzıyla uyumlu olmalı.
+- `reference.png` ve `helpers/*.png` özgün tasarımlardır; üzerlerine yazma.
+
+## Renk kuralları
+
+- Havucun yaprakları gri başlar. Kırmızı + sarı turunda **yalnızca gövde** turuncu
+  olur; yapraklar mavi + sarı turunda yeşile döner. Aynı havuç iki turda kullanılır.
+
 ## Durum
 
-- Deneme sahnesi hazır: `PandiColorMachineTest` (600 kare).
-- Pandi, bahçe ve havuç çizimleri **geçici yer tutucu**. Pandi'nin referans
-  görseli kullanıcıdan bekleniyor; gelmeden nihai Pandi tasarlama veya üretme.
-- Plan: `storyboard.md`. Görsel ihtiyaçları: `assets-manifest.md`.
+- `PandiColorMachineTest` (600 kare) gerçek Pandi ve 3D sahneyle hazır; kullanıcı
+  onayı bekleniyor. Ses yok.
+- Sıradaki: onay, sonra yardımcıların katmanları ve mavi + sarı turu.
 
 ## Dosyalar
 
@@ -32,6 +46,9 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
   Değişirse `storyboard.md` de güncellenmeli.
 - `video/src/color-machine/` – sahne ve katman bileşenleri.
 - `video/public/assets/` – üretilen görseller (manifestteki adlarla).
+- `video/tools/split_pandi.py` – Pandi referansını hareketli katmanlara ayırır.
+- `video/tools/render_scene.py` – bahçe, makine ve havucu Blender (`bpy`) ile üretir.
+  Katman PNG'lerini elle düzenleme; betiği değiştirip yeniden çalıştır.
 - `karakterler/` – kullanıcının mevcut görselleri. Değiştirme, taşıma, silme.
 - `.claude/skills/remotion-*` – resmi Remotion skill'leri (`skills-lock.json`).
 

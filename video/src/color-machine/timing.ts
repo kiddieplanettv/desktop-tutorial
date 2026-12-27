@@ -18,6 +18,9 @@ export const COLORS = {
   red: "#ef3b36",
   yellow: "#ffd62e",
   orange: "#ff8a1c",
+  redDark: "#b3161d",
+  yellowDark: "#eda400",
+  orangeDark: "#d95a00",
 } as const;
 
 /** Uçları sabitlenmiş, yumuşak geçişli ara değer. */
