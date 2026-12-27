@@ -1,8 +1,9 @@
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
-import { BEATS, ease, type Mix } from "./timing";
+import { useBeats } from "./beats";
+import { ease, type Mix } from "./timing";
 
 // Görsel alanı: tools/render_scene.py içindeki kırpma ile aynı.
-const BOX = { left: 1390, top: 190, width: 400, height: 780 };
+export const BOX = { left: 1390, top: 190, width: 400, height: 780 };
 const TOP = 295; // havuç omzu (kutu içi y)
 const LEAF_TOP = 84;
 const LEAF_BOTTOM = 326;
@@ -26,7 +27,7 @@ const Layer: React.FC<{
 );
 
 /** Boyanın alt sınırı: yavaşça inen, birkaç damlası öne geçen dalgalı kenar. */
-const paintEdge = (frame: number, edge: number) => {
+export const paintEdge = (frame: number, edge: number) => {
   const points: string[] = [];
   for (let x = 11; x <= 389; x += 7) {
     const drip =
@@ -46,6 +47,7 @@ export const Carrot: React.FC<{
   readonly mix: Mix;
   readonly painting: "body" | "leaves";
 }> = ({ mix, painting }) => {
+  const BEATS = useBeats();
   const frame = useCurrentFrame();
   const edge = ease(
     frame,
@@ -196,7 +198,8 @@ const SPARKLES = [
   [1745, 215, 34, 40],
 ] as const;
 
-const Sparkles: React.FC = () => {
+export const Sparkles: React.FC = () => {
+  const BEATS = useBeats();
   const frame = useCurrentFrame() - BEATS.celebrate;
   if (frame < 0) {
     return null;

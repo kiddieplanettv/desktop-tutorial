@@ -1,6 +1,7 @@
 import { Img, staticFile, useCurrentFrame } from "remotion";
 import type { Syllable } from "./speech";
-import { BEATS, ease } from "./timing";
+import { useBeats } from "./beats";
+import { ease, type Beats } from "./timing";
 
 /** Katmanların ortak tuvali: 1254×1254. Koordinatlar bu tuvale göredir. */
 const SIZE = 1254;
@@ -12,11 +13,35 @@ const RIGHT_EYE =
 
 const MOUTHS = 9; // mouth-0 kapalı … mouth-8 tam açık
 
-const SPEECH_START = BEATS.question + 12;
 const FRAMES_PER_SYLLABLE = 5;
 
-const getMouth = (frame: number, speech: readonly Syllable[]) => {
-  const time = (frame - SPEECH_START) / FRAMES_PER_SYLLABLE;
+/** Bir replik: film/voice.json içindeki ağız açıklıkları; -1 yuvarlak ağız. */
+export type Cue = { readonly at: number; readonly mouth: readonly number[] };
+
+/** Sahnenin, vuruşlardan gelen duruşun üzerine yazdığı değerler. */
+export type Pose = {
+  readonly lookX: number;
+  readonly lookY: number;
+  readonly headTilt: number;
+  readonly browLift: number;
+  readonly leftArm: number;
+  readonly rightArm: number;
+  readonly jump: number;
+  readonly smile: boolean;
+};
+
+const getMouth = (
+  frame: number,
+  BEATS: Beats,
+  speech: readonly Syllable[],
+  voice: readonly Cue[],
+) => {
+  const cue = voice.find((v) => frame >= v.at && frame < v.at + v.mouth.length);
+  if (cue) {
+    const open = cue.mouth[frame - cue.at];
+    return open < 0 ? "round" : String(Math.round(open * 0.85 * (MOUTHS - 1)));
+  }
+  const time = (frame - BEATS.question - 12) / FRAMES_PER_SYLLABLE;
   const syllable = speech[Math.floor(time)];
   if (time >= 0 && syllable) {
     const [openness, round] = syllable;
@@ -44,9 +69,10 @@ const getMouth = (frame: number, speech: readonly Syllable[]) => {
 };
 
 const BLINKS = [38, 100, 196, 250, 338, 405, 470];
+const LATER_BLINKS = [548, 612, 760, 850, 930, 1010]; // 20 saniyeden uzun sahneler
 
 /** 0 = açık, 1 = kapalı */
-const getLid = (frame: number) => {
+const getLid = (frame: number, BEATS: Beats) => {
   const happy = ease(
     frame,
     [
@@ -57,7 +83,7 @@ const getLid = (frame: number) => {
     ],
     [0, 1, 1, 0],
   );
-  return BLINKS.reduce(
+  return [...BLINKS, ...(BEATS.end > 600 ? LATER_BLINKS : [])].reduce(
     (max, at) =>
       Math.max(max, ease(frame, [at, at + 3, at + 4, at + 8], [0, 1, 1, 0])),
     happy,
@@ -85,11 +111,14 @@ const lidPath = (
 };
 
 /** Pandi. Tüm katmanlar referans görselden ayrıldı (tools/split_pandi.py). */
-export const Pandi: React.FC<{ readonly speech: readonly Syllable[] }> = ({
-  speech,
-}) => {
+export const Pandi: React.FC<{
+  readonly speech?: readonly Syllable[];
+  readonly voice?: readonly Cue[];
+  readonly pose?: Partial<Pose>;
+}> = ({ speech = [], voice = [], pose = {} }) => {
   const frame = useCurrentFrame();
-  const { question, guess, mix, paint, celebrate } = BEATS;
+  const beats = useBeats();
+  const { question, guess, mix, paint, celebrate } = beats;
 
   // Bakış: havuç → tüpler → izleyici → hazne → havuç → izleyici
   const looks = [
@@ -104,35 +133,39 @@ export const Pandi: React.FC<{ readonly speech: readonly Syllable[] }> = ({
     celebrate,
     celebrate + 8,
   ];
-  const lookX = ease(frame, looks, [14, 13, 13, -7, -7, 13, 13, 15, 15, -4]);
-  const lookY = ease(frame, looks, [3, -13, -13, 1, 1, 9, 9, 2, 2, 0]);
+  const lookX =
+    pose.lookX ?? ease(frame, looks, [14, 13, 13, -7, -7, 13, 13, 15, 15, -4]);
+  const lookY =
+    pose.lookY ?? ease(frame, looks, [3, -13, -13, 1, 1, 9, 9, 2, 2, 0]);
 
   // Baş, gözlerden biraz sonra döner.
   const turns = looks.map((at, i) => at + (i % 2 === 0 ? 3 : 10));
   const cheer = ease(frame, [celebrate, celebrate + 12], [0, 1]);
+  const smiling = pose.smile ?? cheer > 0.5;
   const headTilt =
-    ease(frame, turns, [3, -4, -4, 5, 5, 2, 2, 3, 3, 0]) +
+    (pose.headTilt ?? ease(frame, turns, [3, -4, -4, 5, 5, 2, 2, 3, 3, 0])) +
     Math.sin(frame / 34) * 0.8 +
     Math.sin((frame - celebrate) / 7) * 2.6 * cheer;
   const browLift =
-    ease(
-      frame,
-      [
-        question + 5,
-        question + 15,
-        guess,
-        guess + 10,
-        mix,
-        mix + 10,
-        mix + 40,
-        mix + 52,
-        paint + 20,
-        paint + 40,
-        celebrate,
-        celebrate + 8,
-      ],
-      [0, 9, 9, 6, 6, 0, 0, 12, 12, 2, 2, 11],
-    ) + Math.sin(frame / 21);
+    (pose.browLift ??
+      ease(
+        frame,
+        [
+          question + 5,
+          question + 15,
+          guess,
+          guess + 10,
+          mix,
+          mix + 10,
+          mix + 40,
+          mix + 52,
+          paint + 20,
+          paint + 40,
+          celebrate,
+          celebrate + 8,
+        ],
+        [0, 9, 9, 6, 6, 0, 0, 12, 12, 2, 2, 11],
+      )) + Math.sin(frame / 21);
 
   // Zıplama: çömel → sıçra → yere basınca hafif basıl. İki tam sıçrayış.
   const hop = (start: number, height: number) => {
@@ -140,6 +173,7 @@ export const Pandi: React.FC<{ readonly speech: readonly Syllable[] }> = ({
     return t > 0 && t < 1 ? 4 * t * (1 - t) * height : 0;
   };
   const jump =
+    pose.jump ??
     hop(celebrate + 8, 88) + hop(celebrate + 36, 62) + hop(celebrate + 64, 34);
   const squash = ease(
     frame,
@@ -162,44 +196,46 @@ export const Pandi: React.FC<{ readonly speech: readonly Syllable[] }> = ({
   const wave = Math.sin((frame - celebrate) / 3.6) * 9 * cheer;
   const idle = Math.sin(frame / 22) * 1.6;
   const rightArm =
-    ease(
-      frame,
-      [
-        question + 4,
-        question + 18,
-        guess,
-        guess + 16,
-        mix,
-        mix + 14,
-        mix + 40,
-        mix + 54,
-        paint + 20,
-        paint + 40,
-        celebrate + 4,
-        celebrate + 14,
-      ],
-      [0, -56, -56, -14, -14, -6, -6, -24, -24, -4, -4, -62],
-    ) +
+    (pose.rightArm ??
+      ease(
+        frame,
+        [
+          question + 4,
+          question + 18,
+          guess,
+          guess + 16,
+          mix,
+          mix + 14,
+          mix + 40,
+          mix + 54,
+          paint + 20,
+          paint + 40,
+          celebrate + 4,
+          celebrate + 14,
+        ],
+        [0, -56, -56, -14, -14, -6, -6, -24, -24, -4, -4, -62],
+      )) +
     wave +
     idle;
   const leftArm =
-    ease(
-      frame,
-      [
-        mix + 40,
-        mix + 54,
-        paint + 20,
-        paint + 40,
-        celebrate + 4,
-        celebrate + 14,
-      ],
-      [0, 24, 24, 4, 4, 60],
-    ) -
+    (pose.leftArm ??
+      ease(
+        frame,
+        [
+          mix + 40,
+          mix + 54,
+          paint + 20,
+          paint + 40,
+          celebrate + 4,
+          celebrate + 14,
+        ],
+        [0, 24, 24, 4, 4, 60],
+      )) -
     wave -
     idle;
 
-  const mouth = getMouth(frame, speech);
-  const lid = getLid(frame);
+  const mouth = getMouth(frame, beats, speech, voice);
+  const lid = getLid(frame, beats);
   const airborne = jump / 88;
 
   return (
@@ -308,14 +344,14 @@ export const Pandi: React.FC<{ readonly speech: readonly Syllable[] }> = ({
             >
               <path
                 d={
-                  cheer > 0.5
+                  smiling
                     ? "M492 414 Q536 344 598 392"
                     : "M490 398 Q548 446 602 382"
                 }
               />
               <path
                 d={
-                  cheer > 0.5
+                  smiling
                     ? "M752 362 Q786 296 846 344"
                     : "M752 352 Q806 394 848 330"
                 }

@@ -1,12 +1,28 @@
 import { Img, staticFile, useCurrentFrame } from "remotion";
 import rigs from "./helper-rigs.json";
-import { BEATS, ease } from "./timing";
+import { useBeats } from "./beats";
+import { ease } from "./timing";
 
 const SIZE = 1254;
 const FEET = 1235; // tuvalde ayakların bastığı yer
 const MOUTHS = 9;
 
-type Who = keyof typeof rigs;
+export type Who = keyof typeof rigs;
+
+type Point = number[];
+type Eye = { readonly path: string; readonly box: number[] };
+type Rig = {
+  readonly eyes: { readonly left: Eye; readonly right: Eye };
+  readonly mouth: Point;
+  readonly tail: Point;
+  readonly "ear-left"?: Point;
+  readonly "ear-right"?: Point;
+  readonly "arm-left"?: Point;
+  readonly "arm-right"?: Point;
+};
+
+/** Küçük ya da başa yapışık kulaklar daha az oynar. */
+const EAR_RANGE: Partial<Record<Who, number>> = { findik: 0.3, piti: 0.5 };
 
 type Props = {
   readonly who: Who;
@@ -19,6 +35,10 @@ type Props = {
   readonly delay: number;
   /** Sola baksın diye aynala */
   readonly flip?: boolean;
+  /** Sahneye zıplayarak girdiği kare ve geldiği uzaklık (px) */
+  readonly enter?: { readonly at: number; readonly from: number };
+  /** Verilirse renk turu vuruşları yerine yalnızca bu karede sevinir */
+  readonly joyAt?: number;
 };
 
 const Layer: React.FC<{
@@ -49,10 +69,15 @@ export const Helper: React.FC<Props> = ({
   height,
   delay,
   flip = false,
+  enter,
+  joyAt,
 }) => {
   const frame = useCurrentFrame() - delay;
-  const { question, guess, mix, paint, celebrate } = BEATS;
-  const rig = rigs[who];
+  const beats = useBeats();
+  const { question, guess, mix, paint } = beats;
+  const celebrate = joyAt ?? beats.celebrate;
+  const calm = joyAt !== undefined;
+  const rig: Rig = rigs[who];
   const scale = height / FEET;
 
   // Bakış: yapraklar → tüpler → izleyici → hazne → yapraklar → izleyici
@@ -68,20 +93,21 @@ export const Helper: React.FC<Props> = ({
     celebrate,
     celebrate + 8,
   ];
-  const lookX = ease(frame, looks, [8, 9, 9, -14, -14, 10, 10, 9, 9, -10]);
-  const lookY = ease(frame, looks, [-6, -10, -10, 2, 2, 5, 5, -6, -6, 0]);
+  const toViewer = ease(frame, [celebrate, celebrate + 8], [0, 1]);
+  const lookX = calm
+    ? 10 - 20 * toViewer
+    : ease(frame, looks, [8, 9, 9, -14, -14, 10, 10, 9, 9, -10]);
+  const lookY = calm
+    ? -2 + 2 * toViewer
+    : ease(frame, looks, [-6, -10, -10, 2, 2, 5, 5, -6, -6, 0]);
 
   const joy = ease(frame, [celebrate, celebrate + 12], [0, 1]);
-  const wonder = ease(
-    frame,
-    [mix + 42, mix + 56, paint + 30, paint + 50],
-    [0, 1, 1, 0],
-  );
-  const thinking = ease(
-    frame,
-    [guess + 8, guess + 24, mix - 6, mix + 6],
-    [0, 1, 1, 0],
-  );
+  const wonder = calm
+    ? 0
+    : ease(frame, [mix + 42, mix + 56, paint + 30, paint + 50], [0, 1, 1, 0]);
+  const thinking = calm
+    ? 0
+    : ease(frame, [guess + 8, guess + 24, mix - 6, mix + 6], [0, 1, 1, 0]);
   const headTilt =
     Math.sin((frame + delay * 9) / 30) * 1.1 +
     thinking * 4 -
@@ -107,16 +133,34 @@ export const Helper: React.FC<Props> = ({
     const t = (frame - start) / 18;
     return t > 0 && t < 1 ? 4 * t * (1 - t) * h : 0;
   };
+  // Giriş: üç küçük zıplayışla yerine gelir.
+  const arrive = enter ? (frame + delay - enter.at) / 48 : 1;
+  const away = enter ? enter.from * (1 - Math.max(0, Math.min(1, arrive))) : 0;
+  const steps =
+    arrive > 0 && arrive < 1
+      ? Math.abs(Math.sin(arrive * 3 * Math.PI)) * 44
+      : 0;
   const jump =
-    hop(celebrate + 6, 46) + hop(celebrate + 27, 36) + hop(celebrate + 48, 24);
+    steps +
+    hop(celebrate + 6, 46) +
+    hop(celebrate + 27, 36) +
+    hop(celebrate + 48, 24);
   const breathe = Math.sin((frame + delay * 7) / 15) * 0.006;
 
   // Kulaklar seyrek seyrek oynar, renk oluşunca ve sevinçte kalkar.
+  const range = EAR_RANGE[who] ?? 1;
   const flick = Math.max(0, Math.sin((frame + delay * 13) / 31)) ** 12;
   const ear =
-    flick * Math.sin(frame / 2) * 5 +
-    wonder * 7 +
-    joy * (5 + Math.sin(frame / 3) * 5);
+    range *
+    (flick * Math.sin(frame / 2) * 5 +
+      wonder * 7 +
+      joy * (5 + Math.sin(frame / 3) * 5));
+  // Kollar ya da kanatlar: hayrette açılır, sevinçte havaya kalkıp sallanır.
+  const idleArm = Math.sin((frame + delay * 5) / 24) * 1.8;
+  const waveArm = Math.sin((frame - celebrate) / 3.4) * 8 * joy;
+  const armLeft = idleArm + wonder * 16 + joy * 48 + waveArm;
+  const armRight =
+    -(idleArm + wonder * 16 + thinking * 30 + joy * 54) + waveArm;
   const tail =
     Math.sin(frame / (12 - joy * 8)) * (5 + joy * 5) * (1 - 0.3 * wonder);
 
@@ -127,7 +171,7 @@ export const Helper: React.FC<Props> = ({
     <div
       style={{
         position: "absolute",
-        left: x - (SIZE / 2) * scale,
+        left: x + away - (SIZE / 2) * scale,
         top: ground - FEET * scale,
         scale: flip ? "-1 1" : "1 1",
         transformOrigin: `${(SIZE / 2) * scale}px 0px`,
@@ -160,7 +204,27 @@ export const Helper: React.FC<Props> = ({
             name="tail"
             style={{ transformOrigin: origin(rig.tail), rotate: `${tail}deg` }}
           />
+          {rig["arm-right"] ? (
+            <Layer
+              who={who}
+              name="arm-right"
+              style={{
+                transformOrigin: origin(rig["arm-right"]),
+                rotate: `${armRight}deg`,
+              }}
+            />
+          ) : null}
           <Layer who={who} name="body" />
+          {rig["arm-left"] ? (
+            <Layer
+              who={who}
+              name="arm-left"
+              style={{
+                transformOrigin: origin(rig["arm-left"]),
+                rotate: `${armLeft}deg`,
+              }}
+            />
+          ) : null}
           <div
             style={{
               ...full,
@@ -168,22 +232,26 @@ export const Helper: React.FC<Props> = ({
               rotate: `${headTilt}deg`,
             }}
           >
-            <Layer
-              who={who}
-              name="ear-left"
-              style={{
-                transformOrigin: origin(rig["ear-left"]),
-                rotate: `${ear}deg`,
-              }}
-            />
-            <Layer
-              who={who}
-              name="ear-right"
-              style={{
-                transformOrigin: origin(rig["ear-right"]),
-                rotate: `${-ear}deg`,
-              }}
-            />
+            {rig["ear-left"] ? (
+              <Layer
+                who={who}
+                name="ear-left"
+                style={{
+                  transformOrigin: origin(rig["ear-left"]),
+                  rotate: `${ear}deg`,
+                }}
+              />
+            ) : null}
+            {rig["ear-right"] ? (
+              <Layer
+                who={who}
+                name="ear-right"
+                style={{
+                  transformOrigin: origin(rig["ear-right"]),
+                  rotate: `${-ear}deg`,
+                }}
+              />
+            ) : null}
             <Layer who={who} name="head" />
             {[...Array(MOUTHS).keys()].map((id) => (
               <Layer
@@ -239,7 +307,7 @@ const Lids: React.FC<{
     // Görsel yüklü kalsın, ilk göz kırpmada titremesin.
     return <Layer who={who} name="eyelids" style={{ opacity: 0 }} />;
   }
-  const { left, right } = rigs[who].eyes;
+  const { left, right } = (rigs[who] as Rig).eyes;
   const shapes = [left.box, right.box].map(([x0, y0, x1, y1]) => {
     const h = y1 - y0;
     const inset = (x1 - x0) * 0.09;

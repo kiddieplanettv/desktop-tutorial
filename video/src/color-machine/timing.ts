@@ -14,6 +14,8 @@ export const BEATS = {
   end: 600, // 20 sn
 } as const;
 
+export type Beats = { readonly [K in keyof typeof BEATS]: number };
+
 type Paint = { readonly color: string; readonly dark: string };
 
 /** Bir renk turunun boyaları. spray: akışın kıvrıldığı ve çarptığı nokta. */
@@ -38,6 +40,22 @@ export const GREEN_MIX: Mix = {
   right: YELLOW,
   result: { color: "#4fbf3a", dark: "#2b8a22", light: "#dcf7c9" },
   spray: [1462, 322, 1556, 352], // yaprakların üst bölümü
+};
+
+const RED = { color: "#ef3b36", dark: "#b3161d" };
+
+export const PURPLE_MIX: Mix = {
+  left: RED,
+  right: { color: "#2b7bf0", dark: "#1450b4" },
+  result: { color: "#8a35cc", dark: "#5c1a99", light: "#ead3fb" },
+  spray: [1450, 440, 1502, 478], // salkımın üst sırası
+};
+
+export const PINK_MIX: Mix = {
+  left: RED,
+  right: { color: "#ffffff", dark: "#ccd2e6" },
+  result: { color: "#f268a5", dark: "#c93a7c", light: "#ffe0ee" },
+  spray: [1440, 400, 1520, 392], // çiçeğin üst yaprakları
 };
 
 /** Uçları sabitlenmiş, yumuşak geçişli ara değer. */

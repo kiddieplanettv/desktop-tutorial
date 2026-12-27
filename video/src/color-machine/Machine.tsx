@@ -1,5 +1,6 @@
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
-import { BEATS, ease, type Mix } from "./timing";
+import { useBeats } from "./beats";
+import { ease, type Mix } from "./timing";
 
 // Hazne penceresi; kenarları machine/front.png çerçevesinin altında kalır.
 const TANK = { x: 766, y: 542, w: 348, h: 300 };
@@ -38,6 +39,7 @@ const Jar: React.FC<{
   readonly dark: string;
   readonly appearAt: number;
 }> = ({ id, x, color, dark, appearAt }) => {
+  const BEATS = useBeats();
   const frame = useCurrentFrame();
   const awake = ease(frame, [appearAt, appearAt + 22], [0, 1]);
   const draining = ease(frame, [BEATS.mix, BEATS.mix + 40], [0, 1]);
@@ -222,6 +224,7 @@ const Stream: React.FC<{
 };
 
 const Tank: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
+  const BEATS = useBeats();
   const frame = useCurrentFrame();
   const fill = ease(
     frame,
@@ -364,6 +367,7 @@ const Tank: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
 };
 
 const QuestionMark: React.FC = () => {
+  const BEATS = useBeats();
   const frame = useCurrentFrame();
   const visible = ease(
     frame,
@@ -395,6 +399,7 @@ const QuestionMark: React.FC = () => {
 
 /** Nozuldan havucun omzuna uzanan boya ve sıçrayan küçük damlalar. */
 const Spray: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
+  const BEATS = useBeats();
   const frame = useCurrentFrame();
   const start = BEATS.paint + 14;
   const head = ease(frame, [start, start + 10], [0, 1]);
@@ -467,7 +472,11 @@ const Spray: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
 };
 
 /** Gövde ve ön parçalar 3D görsel; cam, boru ve bütün sıvılar kodla çizilir. */
-export const Machine: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
+export const Machine: React.FC<{
+  readonly mix: Mix;
+  readonly spray?: boolean;
+}> = ({ mix, spray = true }) => {
+  const BEATS = useBeats();
   const frame = useCurrentFrame();
   // Çalışırken çok hafif titrer.
   const working = ease(
@@ -536,7 +545,7 @@ export const Machine: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
             dark={mix.right.dark}
             appearAt={BEATS.question + 28}
           />
-          <Spray mix={mix} />
+          {spray ? <Spray mix={mix} /> : null}
         </svg>
         <Img
           src={staticFile("assets/machine/front.png")}

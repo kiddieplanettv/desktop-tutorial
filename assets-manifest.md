@@ -32,12 +32,17 @@ Yürüme veya arkasını dönme için yeni görseller gerekir.
 | Dosya | Boyut | İçerik |
 | --- | --- | --- |
 | `background/garden.png` | 1920×1080, opak | Renksiz bahçe |
+| `background/garden-color.png` | 1920×1080, opak | Aynı bahçenin renklisi (final) |
 | `machine/body.png` | 1920×1080, şeffaf | Makine gövdesi, oyuk hazne |
 | `machine/front.png` | 1920×1080, şeffaf | Sıvının önündeki çerçeve, kapaklar, nozul |
 | `carrot/body-gray.png`, `carrot/body-orange.png` | 800×1560, şeffaf | Aynı havuç, iki renk |
 | `carrot/leaves-gray.png` | 800×1560, şeffaf | Gri yapraklar |
 | `carrot/leaves-green.png` | 800×1560, şeffaf | Aynı yaprakların yeşili |
 | `carrot/pot.png` | 800×1560, şeffaf | Saksı |
+| `grapes/plant.png`, `grapes/plant-green.png` | 800×1560, şeffaf | Asma dalı ve saksı; gri ve yeşil |
+| `grapes/fruit-gray.png`, `grapes/fruit-purple.png` | 800×1560, şeffaf | Aynı salkım, iki renk |
+| `flower/plant.png`, `flower/plant-green.png` | 800×1560, şeffaf | Sap, yaprak, saksı; gri ve yeşil |
+| `flower/petals-gray.png`, `flower/petals-pink.png` | 800×1560, şeffaf | Aynı çiçek, iki renk |
 
 Tüp camları, borular, bütün sıvılar, “?”, ışık ve parıltılar kodla çizilir.
 
@@ -53,15 +58,18 @@ Tek parça, şeffaf, 1254×1254: ✅ `helpers/lila.png`, `helpers/pamuk.png`,
 `iris-right`, `eyelids`, `brow-left`, `brow-right`. Ağızlar dışında hepsi
 1254×1254 ortak tuvaldedir. Bacaklar gövdeyle tek parçadır; yürüyemezler.
 
-### Diğerleri (🔜)
+### Fındık, Pıtı ve Limon katmanları (✅) – aynı betik
 
-| Karakter | Ortak yüz katmanlarına ek olarak | Not |
-| --- | --- | --- |
-| Fındık (maymun) | 2 kol, kuyruk, gövde | Pandi gibi işaret edebilir |
-| Pıtı (tavşan) | 2 kol, 2 kulak, gövde | Kulaklar tepkide oynar |
-| Limon (ördek) | 2 kanat, gaganın alt parçası, gövde | Ağız yerine gaga açılır |
+Aynı adlara ek olarak `arm-left` ve `arm-right` (kol veya kanat, omuzdan döner;
+sağ kol gövdenin arkasında). Limon'un kulağı yoktur, ağız kareleri gagasını açar.
 
-## 4. Ses (🔜)
+## 4. Ses – `video/public/audio/`
 
-Pandi'nin sesi, müzik ve efektler zamanlama onaylandıktan sonra eklenecek. Ağız
-hareketi şu an cümlenin hecelerine göre; gerçek kayda göre yeniden ayarlanacak.
+| Dosya | Kaynak |
+| --- | --- |
+| `voice/*.mp3` | Pandi'nin replikleri. ElevenLabs, “Zuu – Playful Character – Turkish” sesi, Eleven v4 modeli; `tools/cut_voice.py` keser |
+| `music.mp3`, `sfx/*.mp3` | `tools/make_audio.py` ile sentezlendi; dış kaynak yok |
+
+Lisans: sesler ElevenLabs'in ücretsiz planıyla üretildi. Kanalda yayımlamadan
+önce planın ticari kullanım ve kaynak gösterme koşulları kontrol edilmeli.
+Kayıtlar değişirse `video/voice/` güncellenip `cut_voice.py` yeniden çalıştırılır.

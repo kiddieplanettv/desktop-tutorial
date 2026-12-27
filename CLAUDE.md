@@ -16,7 +16,7 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 - Karakter ve arka plan ayrı şeffaf görsel katmanlar; boya akışı, renk değişimi
   ve makine hareketleri kodla yapılır.
 - İlk denemede kamera sabit.
-- Müzik ve seslendirme, zamanlama oturduktan sonra eklenir.
+- Yalnızca Pandi konuşur. Müzik ve efektler kodla sentezlenir; konuşurken müzik kısılır.
 
 ## Karakterler (kullanıcının verdiği set esastır)
 
@@ -35,11 +35,13 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 
 ## Durum
 
-- `PandiColorMachineTest` (kırmızı + sarı, 600 kare): kullanıcı **onayladı**.
-  Görünümünü değiştirme.
-- `PandiColorMachineGreen` (mavi + sarı, 600 kare; Lila ve Pamuk): hazır,
-  kullanıcı onayı bekleniyor. Ses yok.
-- Sıradaki: onay, sonra kırmızı + mavi = mor turu ve Fındık'ın katmanları.
+- `PandiColorMachineTest` ve `PandiColorMachineGreen` (600'er kare): kullanıcı
+  **onayladı**. Görünümlerini değiştirme.
+- Kullanıcı kalan adımların bu düzene göre, **ara onay istemeden** bitirilmesini
+  istedi. `PandiFilm` (tam film, yaklaşık 3 dk 24 sn, sesli) bu isteğin sonucudur.
+- Turlar: turuncu (Pıtı) → yeşil (Lila, Pamuk) → mor (Fındık) → pembe (Limon) →
+  hatırlama oyunu → bahçenin renklenmesi → veda. Pembe turu süreyi tamamlamak
+  için eklendi.
 
 ## Dosyalar
 
@@ -47,6 +49,12 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 - `video/src/color-machine/timing.ts` – vuruş kareleri ve boya renkleri.
   Değişirse `storyboard.md` de güncellenmeli.
 - `video/src/color-machine/` – sahne ve katman bileşenleri.
+- `video/src/film/` – tam film. Akış, süreler ve replik kareleri `script.ts` içinde;
+  değişirse `storyboard.md` de güncellenmeli.
+- `video/voice/` – seslendirme kayıtları ve `lines.json` (metin, kesim saniyeleri).
+- `video/tools/cut_voice.py` – kayıtları repliklere keser, ağız hareketini
+  `src/film/voice.json` dosyasına yazar (elle düzenleme).
+- `video/tools/make_audio.py` – müzik ve efektleri üretir.
 - `video/public/assets/` – üretilen görseller (manifestteki adlarla).
 - `video/tools/split_pandi.py` – Pandi referansını hareketli katmanlara ayırır.
 - `video/tools/split_helpers.py` – yardımcıları katmanlara ayırır; ölçüler `RIGS`
@@ -59,6 +67,7 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 ## Komutlar (`video/` içinde)
 
 - `npm install` / `npm run dev` (Studio) / `npm run lint` (eslint + tsc)
+- `npx remotion render PandiFilm out/PandiFilm.mp4` (tam film)
 - `npx remotion render PandiColorMachineTest out/test.mp4`
 
 ## Kodlama kuralları

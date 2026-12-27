@@ -30,7 +30,6 @@ Makine açık lila; boya renkleriyle yarışmaz.
 
 - 3–6 sn: “Bu iki renk karışınca hangi renk oluşur?”
 - 6–9 sn: konuşma yok. Metin ekranda kalır; cevap ipucu verilmez.
-- 17–20 sn için öneri (onay bekliyor): “Turuncu! Yaşasın!”
 
 3–5 yaş grubu çoğunlukla okuyamaz; soru asıl olarak seslendirmeyle taşınacak.
 
@@ -39,7 +38,7 @@ Makine açık lila; boya renkleriyle yarışmaz.
 - Yapraklar bu turda gri kalır; mavi + sarı turunda yeşil olur.
 - Bu denemede yalnızca Pandi vardır.
 
-## 2. tur: mavi + sarı = yeşil (`PandiColorMachineGreen`, onay bekliyor)
+## 2. tur: mavi + sarı = yeşil (`PandiColorMachineGreen`, onaylandı)
 
 Vuruşlar ve süreler ilk turla aynıdır (`timing.ts` → `BEATS`). Farklar:
 
@@ -51,13 +50,22 @@ Vuruşlar ve süreler ilk turla aynıdır (`timing.ts` → `BEATS`). Farklar:
   sırasında başlarını eğip düşünür, renk oluşunca kulaklarını kaldırır, sonda
   güler ve zıplar. Konuşmazlar; soruyu yalnızca Pandi sorar.
 
-## Kadro önerisi
+## Tam film (`PandiFilm`, 6118 kare ≈ 3 dk 24 sn)
 
-| Tur | Boyanan | Pandi'ye eşlik eden |
-| --- | --- | --- |
-| Kırmızı + sarı = turuncu | Havucun gövdesi | Pıtı (havucu seven tavşan) |
-| Mavi + sarı = yeşil | Aynı havucun yaprakları | Lila ve Pamuk |
-| Kırmızı + mavi = mor | Üzüm veya çiçek | Fındık |
-| Final | Bütün bahçe renklenir | Limon ve bir ana yardımcı |
+Kaynak: `video/src/film/script.ts`. Kamera sabit; sahneler arasında ekrandan
+aşağı lila boya akar. Replikler `video/voice/lines.json` içindedir.
 
-Deneme sahnesi yalnızca Pandi'yle kalır; Pıtı, tur tam videoya alınırken eklenir.
+| Sahne | Başlangıç | Süre | İçerik | Pandi'ye eşlik eden |
+| --- | --- | --- | --- | --- |
+| Açılış | 0:00 | 25,0 sn | Başlık, selam, renksiz bahçe, makinenin gelişi | – |
+| Turuncu | 0:25 | 28,7 sn | Kırmızı + sarı, havucun gövdesi | Pıtı |
+| Yeşil | 0:54 | 28,7 sn | Mavi + sarı, havucun yaprakları | Lila ve Pamuk |
+| Mor | 1:22 | 28,7 sn | Kırmızı + mavi, üzüm | Fındık |
+| Pembe | 1:51 | 28,7 sn | Kırmızı + beyaz, çiçek | Limon |
+| Hatırlama | 2:20 | 35,3 sn | Dört soru; her birinde yaklaşık 3 sn bekleme | Sırayla Pıtı, Lila, Fındık, Limon |
+| Büyük renk | 2:55 | 15,7 sn | “Bir, iki, üç!”; bahçe renklenir | – |
+| Veda | 3:11 | 13,0 sn | Teşekkür ve “Hoşça kal!” | Lila ve Limon |
+
+Bir renk turunun kareleri (`ROUND`): bakış 0, soru 222, bekleme 337, karışım 432,
+boyama 525, kutlama 678, bitiş 862. Üzümün ve çiçeğin dalları kendi turlarında
+gri kalır; yeşil, finalde bahçeyle birlikte gelir.

@@ -7,9 +7,10 @@ import {
 } from "remotion";
 
 /** Soru kutusu. 3. saniyede gelir, bekleme bitince kaybolur. */
-export const Question: React.FC<{ readonly children: string }> = ({
-  children,
-}) => {
+export const Question: React.FC<{
+  readonly children: string;
+  readonly duration?: number;
+}> = ({ children, duration = 180 }) => {
   const frame = useCurrentFrame();
 
   return (
@@ -27,10 +28,15 @@ export const Question: React.FC<{ readonly children: string }> = ({
           fontWeight: 800,
           lineHeight: 1.25,
           whiteSpace: "nowrap",
-          opacity: interpolate(frame, [0, 12, 168, 180], [0, 1, 1, 0], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
+          opacity: interpolate(
+            frame,
+            [0, 12, duration - 12, duration],
+            [0, 1, 1, 0],
+            {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            },
+          ),
           translate: interpolate(frame, [0, 18], ["0px -40px", "0px 0px"], {
             extrapolateLeft: "clamp",
             extrapolateRight: "clamp",

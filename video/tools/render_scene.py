@@ -1,4 +1,4 @@
-"""Bahçe, makine ve havucu Blender (Cycles) ile 3D olarak üretir.
+"""Bahçe, makine, havuç ve üzümü Blender (Cycles) ile 3D olarak üretir.
 
 Gereken: pip install bpy
 Kullanım (video/ içinde): python tools/render_scene.py [katman ...] [--taslak=KLASOR]
@@ -209,7 +209,8 @@ def render(name, percent=None):
 
 
 # ---------------------------------------------------------------- bahçe
-def garden():
+def garden(colour=False):
+    random.seed(7)  # renkli ve renksiz bahçe birebir aynı biçimde olsun
     s = reset()
     s.render.film_transparent = False
     s.cycles.samples = 16 if DRAFT else 56
@@ -221,6 +222,16 @@ def garden():
     petal = mat("petal", (0.90, 0.90, 0.92), 0.6)
     core = mat("core", (0.68, 0.68, 0.68), 0.6)
 
+    petals = [petal] * 10
+    if colour:
+        grass = mat("grass", (0.20, 0.52, 0.09), 0.8, noise=0.14, scale=0.5)
+        hill = mat("hill", (0.30, 0.62, 0.20), 0.9, noise=0.08, scale=0.3)
+        leaf = mat("leaf", (0.12, 0.46, 0.10), 0.75, noise=0.2, scale=5, bump=0.5)
+        wood = mat("wood", (0.60, 0.36, 0.19), 0.7, noise=0.12, scale=3)
+        core = mat("core", (1.0, 0.62, 0.04), 0.6)
+        tints = ((0.95, 0.16, 0.30), (1.0, 0.62, 0.05), (0.45, 0.16, 0.80), (0.98, 0.35, 0.60), (0.12, 0.40, 0.95))
+        petals = [mat(f"petal{i}", tints[i % 5], 0.6) for i in range(10)]
+
     # gökyüzü: kameraya gradyan, sahneye yumuşak ışık
     nt = s.world.node_tree
     n, l = nt.nodes, nt.links
@@ -230,8 +241,8 @@ def garden():
     path, win = n.new("ShaderNodeLightPath"), n.new("ShaderNodeTexCoord")
     sep, ramp = n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.35, 1
-    ramp.color_ramp.elements[0].color = (0.90, 0.92, 0.94, 1)
-    ramp.color_ramp.elements[1].color = (0.60, 0.67, 0.76, 1)
+    ramp.color_ramp.elements[0].color = (0.74, 0.90, 1.0, 1) if colour else (0.90, 0.92, 0.94, 1)
+    ramp.color_ramp.elements[1].color = (0.16, 0.50, 0.95, 1) if colour else (0.60, 0.67, 0.76, 1)
     l.new(win.outputs["Window"], sep.inputs[0])
     l.new(sep.outputs[1], ramp.inputs[0])
     l.new(ramp.outputs[0], sky.inputs[0])
@@ -297,7 +308,7 @@ def garden():
         box(wood, (0, 12.12, z), (39, 0.12, 0.24), 0.05, seg=3)
 
     # çiçekler
-    def flower(px, y, k):
+    def flower(px, y, k, petal):
         x = (px - 960) / 100 * (CAM + y) / CAM
         top = Vector((x, y, -4 + 0.62 * k))
         lathe(grass, [(0.03 * k, 0), (0.025 * k, 0.6 * k)], (x, y, -4), seg=8)
@@ -307,9 +318,9 @@ def garden():
                  (0.14 * k, 0.05 * k, 0.10 * k), (0, -a, 0), sub=3)
         ball(core, top + Vector((0, -0.05 * k, 0)), (0.10 * k, 0.07 * k, 0.10 * k), sub=3)
 
-    for px, y, k in ((60, 0.5, 1.2), (150, 2.6, 0.9), (598, 4, 0.9), (640, 6, 0.8), (1300, 4.5, 0.9), (1395, 2, 1.0),
-                     (1800, 1.0, 1.25), (1880, 3, 0.9), (1262, 7, 0.8), (30, 5, 0.9)):
-        flower(px, y, k)
+    for i, (px, y, k) in enumerate(((60, 0.5, 1.2), (150, 2.6, 0.9), (598, 4, 0.9), (640, 6, 0.8), (1300, 4.5, 0.9), (1395, 2, 1.0),
+                     (1800, 1.0, 1.25), (1880, 3, 0.9), (1262, 7, 0.8), (30, 5, 0.9))):
+        flower(px, y, k, petals[i])
 
     # bulutlar
     for px, py, k in ((250, 250, 1.0), (1640, 235, 1.1), (985, 225, 0.6)):
@@ -317,7 +328,7 @@ def garden():
         for dx, dz, r in ((-3.4, -0.3, 1.5), (-1.5, 0.5, 2.1), (0.9, 0.8, 2.4), (3.1, 0, 1.7), (4.7, -0.5, 1.1), (0, -0.6, 1.9)):
             ball(cloud, c + Vector((dx * k, 0, dz * k)), (r * k * 1.15, r * k, r * k * 0.85))
     s.render.image_settings.color_mode = "RGB"
-    render("background/garden")
+    render("background/garden-color" if colour else "background/garden")
 
 
 # ---------------------------------------------------------------- makine
@@ -448,8 +459,110 @@ def carrot(part):
     render(f"carrot/{part}", 200)
 
 
+# ---------------------------------------------------------------- üzüm
+def tube(m, points, radius, name="vine"):
+    c = bpy.data.curves.new(name, "CURVE")
+    c.dimensions = "3D"
+    c.bevel_depth, c.bevel_resolution, c.use_fill_caps = radius, 10, True
+    sp = c.splines.new("NURBS")
+    sp.points.add(len(points) - 1)
+    for q, p in zip(sp.points, points):
+        q.co = (*p, 1)
+    sp.use_endpoint_u, sp.order_u, sp.resolution_u = True, 4, 24
+    c.materials.append(m)
+    o = bpy.data.objects.new(name, c)
+    bpy.context.scene.collection.objects.link(o)
+
+
+def grapes(part):
+    reset()
+    if part.startswith("plant"):
+        green = part == "plant-green"
+        cream = mat("pot", (0.90, 0.87, 0.84), 0.4, sss=0.1, coat=0.4)
+        rim = mat("rim", (0.96, 0.94, 0.92), 0.4, coat=0.3)
+        soil = mat("soil", (0.42, 0.41, 0.42), 0.95, bump=0.8, scale=14)
+        wood = mat("wood", (0.42, 0.24, 0.12) if green else (0.46, 0.45, 0.45), 0.7, noise=0.12, scale=5, bump=0.3)
+        leaf = mat("leaf", (0.07, 0.46, 0.05) if green else (0.50, 0.53, 0.54), 0.55, sss=0.1)
+        b = P(1590, 945)
+        lathe(cream, [(0.60, 0), (0.66, 0.03), (0.86, 0.80), (0.86, 0.86)], b, seg=96)
+        lathe(rim, [(0.86, 0.72), (0.97, 0.76), (0.99, 0.84), (0.97, 0.94), (0.90, 0.97), (0.84, 0.93)], b, seg=96)
+        ball(soil, b + Vector((0, 0, 0.88)), (0.86, 0.86, 0.16))
+        # Asma dalı salkımın arkasından yükselir, tepede öne kıvrılır
+        tube(wood, [P(1590, 880, 0.4), P(1615, 780, 0.8), P(1575, 640, 1.0), P(1605, 480, 1.0), P(1590, 370, 0.7),
+                    P(1590, 345, 0.1), P(1590, 400, 0), P(1590, 450, 0)], 0.095)
+        tube(wood, [P(1600, 385, 0.7), P(1650, 350, 0.4), P(1690, 370, 0.2), P(1680, 400, 0.1), P(1660, 385, 0.1)], 0.035)
+        # Beş dilimli asma yaprakları
+        for px, py, y, size, turn in ((1510, 375, 0.1, 0.92, 0.55), (1672, 368, 0.25, 0.88, -0.5), (1590, 305, -0.1, 0.86, 0.0)):
+            bm = bmesh.new()
+            bmesh.ops.create_uvsphere(bm, u_segments=160, v_segments=40, radius=1)
+            for v in bm.verts:
+                a, r = math.atan2(v.co.x, v.co.y), math.hypot(v.co.x, v.co.y)
+                edge = 0.80 + 0.20 * math.cos(5 * a) + 0.025 * math.cos(25 * a)
+                if abs(a) > 2.6:
+                    edge *= 0.86
+                vein = max(math.exp(-((r * math.sin(a - k * math.tau / 5)) / 0.05) ** 2) * (math.cos(a - k * math.tau / 5) > 0)
+                           for k in range(5))
+                x, z = r * math.sin(a) * edge, r * math.cos(a) * edge
+                v.co = Vector((x, -v.co.z * 0.16 + 0.05 * vein * (v.co.z > 0) * (1 - r) + 0.18 * r * r, z)) * size
+            o = mesh("leaf", bm, leaf, P(px, py, y - 0.2))
+            o.rotation_euler = (math.radians(-12), turn, 0)
+    else:
+        colour = (0.235, 0.028, 0.56) if part == "fruit-purple" else (0.60, 0.61, 0.64)
+        m = mat("grape", colour, 0.24, sss=0.03, coat=0.6)
+        rnd = random.Random(5)
+        # Yukarıda geniş, aşağıda dar; sıralar şaşırtmalı
+        rows = ((455, 4, 0.72), (505, 6, 1.02), (558, 6, 1.02), (612, 5, 0.86), (664, 4, 0.66), (715, 3, 0.42), (765, 1, 0.0))
+        for i, (py, n, r) in enumerate(rows):
+            for k in range(n * 2 if n > 1 else 1):
+                a = math.tau * (k + 0.5 * (i % 2)) / (n * 2 if n > 1 else 1)
+                p = P(1590, py) + Vector((r * math.sin(a), -r * 0.8 * math.cos(a), rnd.uniform(-0.04, 0.04)))
+                s = rnd.uniform(0.335, 0.375)
+                ball(m, p, (s, s, s * 1.08), sub=5)
+    r = bpy.context.scene.render
+    r.use_border = r.use_crop_to_border = not DRAFT
+    r.border_min_x, r.border_max_x = 1390 / 1920, 1790 / 1920
+    r.border_min_y, r.border_max_y = 1 - 970 / 1080, 1 - 190 / 1080
+    render(f"grapes/{part}", 200)
+
+
+# ---------------------------------------------------------------- çiçek
+def blossom(part):
+    reset()
+    centre = P(1590, 470, -0.3)
+    if part.startswith("plant"):
+        green = part == "plant-green"
+        cream = mat("pot", (0.52, 0.43, 0.82), 0.35, sss=0.1, coat=0.5)
+        rim = mat("rim", (0.93, 0.90, 0.97), 0.4, coat=0.3)
+        soil = mat("soil", (0.42, 0.41, 0.42), 0.95, bump=0.8, scale=14)
+        leaf = mat("leaf", (0.07, 0.46, 0.05) if green else (0.50, 0.53, 0.54), 0.55, sss=0.1)
+        b = P(1590, 945)
+        lathe(cream, [(0.60, 0), (0.66, 0.03), (0.86, 0.80), (0.86, 0.86)], b, seg=96)
+        lathe(rim, [(0.86, 0.72), (0.97, 0.76), (0.99, 0.84), (0.97, 0.94), (0.90, 0.97), (0.84, 0.93)], b, seg=96)
+        ball(soil, b + Vector((0, 0, 0.88)), (0.86, 0.86, 0.16))
+        tube(leaf, [P(1590, 880), P(1575, 780), P(1600, 660), P(1590, 480, 0.2)], 0.11)
+        for side in (-1, 1):
+            o = ball(leaf, P(1590 + side * 78, 762 - side * 14, -0.1), (0.86, 0.13, 0.30), (0.25, side * -0.55, 0), sub=5)
+            o.name = "leaf"
+    else:
+        colour = (0.95, 0.17, 0.42) if part == "petals-pink" else (0.64, 0.65, 0.68)
+        petal = mat("petal", colour, 0.5, sss=0.1, coat=0.15)
+        core = mat("core", (0.93, 0.91, 0.90), 0.7, bump=0.5, scale=18)
+        for ring_, (n, dist, size, depth) in enumerate(((8, 1.02, 0.62, 0.12), (8, 0.74, 0.50, -0.14))):
+            for i in range(n):
+                a = math.tau * (i + 0.5 * ring_) / n
+                ball(petal, centre + Vector((math.sin(a) * dist, depth, math.cos(a) * dist)),
+                     (size * 0.74, 0.17, size), (0.22 * math.cos(a), a, 0.22 * math.sin(a)), sub=5)
+        ball(core, centre + Vector((0, -0.30, 0)), (0.46, 0.26, 0.46), sub=5)
+    r = bpy.context.scene.render
+    r.use_border = r.use_crop_to_border = not DRAFT
+    r.border_min_x, r.border_max_x = 1390 / 1920, 1790 / 1920
+    r.border_min_y, r.border_max_y = 1 - 970 / 1080, 1 - 190 / 1080
+    render(f"flower/{part}", 200)
+
+
 JOBS = {
     "garden": garden,
+    "garden-color": lambda: garden(True),
     "machine-body": lambda: machine(False),
     "machine-front": lambda: machine(True),
     "carrot-gray": lambda: carrot("body-gray"),
@@ -457,6 +570,14 @@ JOBS = {
     "carrot-leaves": lambda: carrot("leaves-gray"),
     "carrot-leaves-green": lambda: carrot("leaves-green"),
     "carrot-pot": lambda: carrot("pot"),
+    "flower-plant": lambda: blossom("plant"),
+    "flower-plant-green": lambda: blossom("plant-green"),
+    "flower-gray": lambda: blossom("petals-gray"),
+    "flower-pink": lambda: blossom("petals-pink"),
+    "grapes-plant": lambda: grapes("plant"),
+    "grapes-plant-green": lambda: grapes("plant-green"),
+    "grapes-gray": lambda: grapes("fruit-gray"),
+    "grapes-purple": lambda: grapes("fruit-purple"),
 }
 wanted = [a for a in sys.argv[1:] if not a.startswith("--")] or list(JOBS)
 for job in wanted:
