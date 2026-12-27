@@ -68,7 +68,8 @@ sağ kol gövdenin arkasında). Limon'un kulağı yoktur, ağız kareleri gagas�
 | Dosya | Kaynak |
 | --- | --- |
 | `voice/*.mp3` | Pandi'nin replikleri. ElevenLabs, “Zuu – Playful Character – Turkish” sesi, Eleven v4 modeli; `tools/cut_voice.py` keser |
-| `music.mp3`, `sfx/*.mp3` | `tools/make_audio.py` ile sentezlendi; dış kaynak yok |
+| `music.mp3` | Özgün beste, `tools/make_music.py`; enstrüman örnekleri FluidR3 GM (Frank Wen, MIT lisansı) |
+| `sfx/*.mp3` | `tools/make_audio.py` ile sentezlendi; dış kaynak yok |
 
 Lisans: sesler ElevenLabs'in ücretsiz planıyla üretildi. Kanalda yayımlamadan
 önce planın ticari kullanım ve kaynak gösterme koşulları kontrol edilmeli.

@@ -16,7 +16,8 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 - Karakter ve arka plan ayrı şeffaf görsel katmanlar; boya akışı, renk değişimi
   ve makine hareketleri kodla yapılır.
 - İlk denemede kamera sabit.
-- Yalnızca Pandi konuşur. Müzik ve efektler kodla sentezlenir; konuşurken müzik kısılır.
+- Yalnızca Pandi konuşur. Müzik filme göre kodla bestelenir (kullanıcı
+  bunu Suno yerine seçti), efektler sentezlenir; konuşurken müzik kısılır.
 
 ## Karakterler (kullanıcının verdiği set esastır)
 
@@ -54,7 +55,9 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 - `video/voice/` – seslendirme kayıtları ve `lines.json` (metin, kesim saniyeleri).
 - `video/tools/cut_voice.py` – kayıtları repliklere keser, ağız hareketini
   `src/film/voice.json` dosyasına yazar (elle düzenleme).
-- `video/tools/make_audio.py` – müzik ve efektleri üretir.
+- `video/tools/make_music.py` – müziği sahne karelerine göre besteler (`fluidsynth`,
+  `fluid-soundfont-gm`, `mido` ister). `script.ts` kareleri değişirse burayı da güncelle.
+- `video/tools/make_audio.py` – ses efektlerini üretir.
 - `video/public/assets/` – üretilen görseller (manifestteki adlarla).
 - `video/tools/split_pandi.py` – Pandi referansını hareketli katmanlara ayırır.
 - `video/tools/split_helpers.py` – yardımcıları katmanlara ayırır; ölçüler `RIGS`
@@ -68,7 +71,7 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 
 - `npm install` / `npm run dev` (Studio) / `npm run lint` (eslint + tsc)
 - `npx remotion render PandiFilm out/PandiFilm.mp4` (tam film). Teslimde ses
-  ffmpeg ile +3,8 dB yükseltilip sınırlandı (yaklaşık -16 LUFS).
+  ffmpeg ile +3,5 dB yükseltilip sınırlandı (yaklaşık -16 LUFS).
 - `npx remotion render PandiColorMachineTest out/test.mp4`
 
 ## Kodlama kuralları

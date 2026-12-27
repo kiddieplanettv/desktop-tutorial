@@ -36,19 +36,17 @@ export const Sfx: React.FC<{
   </Sequence>
 );
 
-/** Konuşma sırasında yumuşakça kısılan fon müziği. */
+/** Filme göre bestelenmiş müzik; Pandi konuşurken yumuşakça kısılır. */
 export const Music: React.FC = () => (
   <Html5Audio
-    loop
-    loopVolumeCurveBehavior="extend"
     src={staticFile("audio/music.mp3")}
     volume={(frame) => {
       const near = SPEECH.reduce((max, { start, end }) => {
         const distance = Math.max(start - frame, frame - end, 0);
         return Math.max(max, 1 - distance / 14);
       }, 0);
-      const edges = Math.min(1, frame / 20, (FILM_LENGTH - frame) / 75);
-      return Math.max(0, edges) * (0.3 - 0.18 * near);
+      const edges = Math.min(1, frame / 4, (FILM_LENGTH - frame) / 40);
+      return Math.max(0, edges) * (0.5 - 0.31 * near);
     }}
   />
 );
