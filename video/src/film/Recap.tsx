@@ -120,7 +120,7 @@ const Segment: React.FC<(typeof SEGMENTS)[number]> = ({
           width: 660,
           height: 520,
           borderRadius: 70,
-          backgroundColor: "rgba(255, 255, 255, 0.9)",
+          backgroundColor: "#dcd2f5",
           boxShadow: "0 14px 36px rgba(60, 50, 110, 0.22)",
         }}
       />

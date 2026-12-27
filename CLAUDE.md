@@ -67,7 +67,8 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 ## Komutlar (`video/` içinde)
 
 - `npm install` / `npm run dev` (Studio) / `npm run lint` (eslint + tsc)
-- `npx remotion render PandiFilm out/PandiFilm.mp4` (tam film)
+- `npx remotion render PandiFilm out/PandiFilm.mp4` (tam film). Teslimde ses
+  ffmpeg ile +3,8 dB yükseltilip sınırlandı (yaklaşık -16 LUFS).
 - `npx remotion render PandiColorMachineTest out/test.mp4`
 
 ## Kodlama kuralları

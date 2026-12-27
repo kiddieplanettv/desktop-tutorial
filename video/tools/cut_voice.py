@@ -29,9 +29,9 @@ def edges(x, start, end, floor):
     hop = RATE // 100
     level = np.sqrt(np.convolve(x ** 2, np.ones(hop) / hop, "same"))[::hop]
     a, b = int(start * 100), min(int(end * 100), len(level) - 1)
-    while a > 0 and start * 100 - a < 14 and level[a] > floor:
+    while a > 0 and start * 100 - a < 60 and level[a] > floor:
         a -= 1
-    while b < len(level) - 1 and b - end * 100 < 38 and level[b] > floor:
+    while b < len(level) - 1 and b - end * 100 < 60 and level[b] > floor:
         b += 1
     return max(0, a - 3) * hop, min(len(x), (b + 5) * hop)
 
