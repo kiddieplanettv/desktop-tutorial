@@ -39,7 +39,19 @@ Makine açık lila; boya renkleriyle yarışmaz.
 - Yapraklar bu turda gri kalır; mavi + sarı turunda yeşil olur.
 - Bu denemede yalnızca Pandi vardır.
 
-## Sonraki turlar için kadro önerisi (onay bekliyor)
+## 2. tur: mavi + sarı = yeşil (`PandiColorMachineGreen`, onay bekliyor)
+
+Vuruşlar ve süreler ilk turla aynıdır (`timing.ts` → `BEATS`). Farklar:
+
+- Havucun gövdesi önceki turdan turuncu kalır; boya yaprakları yeşile çevirir.
+- Soru: “Mavi ile sarı karışınca hangi renk olur?”
+- Soldan sağa: Lila, Pandi, makine, havuç, Pamuk (sola bakar). Beş öğe sığsın
+  diye Pandi, makine ve havuç %75 boyuttadır; zemin çizgisi ve kamera sabittir.
+- Yardımcılar yapraklara, tüplere, izleyiciye ve hazneye sırayla bakar; bekleme
+  sırasında başlarını eğip düşünür, renk oluşunca kulaklarını kaldırır, sonda
+  güler ve zıplar. Konuşmazlar; soruyu yalnızca Pandi sorar.
+
+## Kadro önerisi
 
 | Tur | Boyanan | Pandi'ye eşlik eden |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
-import { BEATS, COLORS, ease } from "./timing";
+import { BEATS, ease, type Mix } from "./timing";
 
 // Hazne penceresi; kenarları machine/front.png çerçevesinin altında kalır.
 const TANK = { x: 766, y: 542, w: 348, h: 300 };
@@ -44,7 +44,7 @@ const Jar: React.FC<{
   const level = ease(frame, [BEATS.mix + 4, BEATS.mix + 74], [1, 0.1]);
   // Beklemede iki tüp sırayla, çok yavaş ışır.
   const pulse =
-    0.8 + 0.2 * Math.sin((frame - appearAt) / 15 + (id === "red" ? 0 : 3.14));
+    0.8 + 0.2 * Math.sin((frame - appearAt) / 15 + (id === "left" ? 0 : 3.14));
   const top = 274 + (452 - 274) * (1 - level);
   const slosh = Math.sin(frame / 7) * 2 * draining * level;
 
@@ -221,7 +221,7 @@ const Stream: React.FC<{
   );
 };
 
-const Tank: React.FC = () => {
+const Tank: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
   const frame = useCurrentFrame();
   const fill = ease(
     frame,
@@ -271,15 +271,15 @@ const Tank: React.FC = () => {
           <>
             <Stream
               x={861}
-              color={COLORS.red}
-              dark={COLORS.redDark}
+              color={mix.left.color}
+              dark={mix.left.dark}
               top={streamTail}
               bottom={streamBottom}
             />
             <Stream
               x={1019}
-              color={COLORS.yellow}
-              dark={COLORS.yellowDark}
+              color={mix.right.color}
+              dark={mix.right.dark}
               top={streamTail}
               bottom={streamBottom}
             />
@@ -293,9 +293,9 @@ const Tank: React.FC = () => {
                 y={TANK.y}
                 width={TANK.w}
                 height={TANK.h}
-                fill={COLORS.red}
+                fill={mix.left.color}
               />
-              <g filter="url(#soft)" fill={COLORS.yellow}>
+              <g filter="url(#soft)" fill={mix.right.color}>
                 <path
                   d={`M${middle + wave(0) * 6} ${TANK.y - 40} Q ${middle - 80 + wave(1) * 10} ${BOTTOM - 140} ${middle + wave(2) * 8} ${BOTTOM + 60} H${right + 40} V${TANK.y - 40}Z`}
                 />
@@ -315,7 +315,7 @@ const Tank: React.FC = () => {
                         BOTTOM - 70 + Math.sin(swirl + i * 2.1 + Math.PI) * 42
                       }
                       r={36}
-                      fill={COLORS.red}
+                      fill={mix.left.color}
                     />
                   </g>
                 ))}
@@ -325,7 +325,7 @@ const Tank: React.FC = () => {
                 y={TANK.y}
                 width={TANK.w}
                 height={TANK.h}
-                fill={COLORS.orange}
+                fill={mix.result.color}
                 opacity={mixed}
               />
               <rect
@@ -394,7 +394,7 @@ const QuestionMark: React.FC = () => {
 };
 
 /** Nozuldan havucun omzuna uzanan boya ve sıçrayan küçük damlalar. */
-const Spray: React.FC = () => {
+const Spray: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
   const frame = useCurrentFrame();
   const start = BEATS.paint + 14;
   const head = ease(frame, [start, start + 10], [0, 1]);
@@ -407,7 +407,8 @@ const Spray: React.FC = () => {
   if (length <= 0.001) {
     return null;
   }
-  const d = `M1396 478 Q 1462 ${470 + Math.sin(frame / 4) * 2} 1503 ${528 + Math.sin(frame / 5) * 2}`;
+  const [bendX, bendY, hitX, hitY] = mix.spray;
+  const d = `M1396 478 Q ${bendX} ${bendY + Math.sin(frame / 4) * 2} ${hitX} ${hitY + Math.sin(frame / 5) * 2}`;
   const line = {
     d,
     pathLength: 1,
@@ -420,18 +421,18 @@ const Spray: React.FC = () => {
     <g>
       <path
         {...line}
-        stroke={COLORS.orangeDark}
+        stroke={mix.result.dark}
         strokeWidth={34 + Math.sin(frame / 3) * 2}
       />
       <path
         {...line}
-        stroke={COLORS.orange}
+        stroke={mix.result.color}
         strokeWidth={26 + Math.sin(frame / 3) * 2}
         style={{ translate: "0px -2px" }}
       />
       <path
         {...line}
-        stroke="#ffe3bd"
+        stroke={mix.result.light}
         strokeWidth={5}
         strokeOpacity={0.9}
         style={{ translate: "2px -9px" }}
@@ -439,11 +440,11 @@ const Spray: React.FC = () => {
       {head === 1 && tail === 0 ? (
         <g>
           <ellipse
-            cx={1505}
-            cy={532}
+            cx={hitX + 2}
+            cy={hitY + 4}
             rx={27 + Math.sin(frame / 3) * 3}
             ry={16}
-            fill={COLORS.orange}
+            fill={mix.result.color}
           />
           {[0, 1, 2, 3, 4].map((i) => {
             const t = ((frame + i * 5) % 20) / 20;
@@ -451,10 +452,10 @@ const Spray: React.FC = () => {
             return (
               <circle
                 key={i}
-                cx={1503 + Math.cos(angle) * t * 62}
-                cy={526 + Math.sin(angle) * t * 58 + t * t * 62}
+                cx={hitX + Math.cos(angle) * t * 62}
+                cy={hitY - 2 + Math.sin(angle) * t * 58 + t * t * 62}
                 r={8 * (1 - t * 0.7)}
-                fill={COLORS.orange}
+                fill={mix.result.color}
                 opacity={1 - t * t}
               />
             );
@@ -466,7 +467,7 @@ const Spray: React.FC = () => {
 };
 
 /** Gövde ve ön parçalar 3D görsel; cam, boru ve bütün sıvılar kodla çizilir. */
-export const Machine: React.FC = () => {
+export const Machine: React.FC<{ readonly mix: Mix }> = ({ mix }) => {
   const frame = useCurrentFrame();
   // Çalışırken çok hafif titrer.
   const working = ease(
@@ -498,44 +499,44 @@ export const Machine: React.FC = () => {
         />
         <svg width={1920} height={1080} style={{ position: "absolute" }}>
           <Shading />
-          <Tank />
+          <Tank mix={mix} />
           <QuestionMark />
           <Pipe
             d="M770 480 V498 Q770 514 788 514 H843 Q861 514 861 530 V548"
-            color={COLORS.red}
-            dark={COLORS.redDark}
+            color={mix.left.color}
+            dark={mix.left.dark}
             start={BEATS.mix}
             stop={BEATS.mix + 66}
           />
           <Pipe
             d="M1110 480 V498 Q1110 514 1092 514 H1037 Q1019 514 1019 530 V548"
-            color={COLORS.yellow}
-            dark={COLORS.yellowDark}
+            color={mix.right.color}
+            dark={mix.right.dark}
             start={BEATS.mix}
             stop={BEATS.mix + 66}
           />
           <Pipe
             d="M1248 780 H1282 Q1318 780 1318 744 V514 Q1318 478 1352 478 H1378"
-            color={COLORS.orange}
-            dark={COLORS.orangeDark}
+            color={mix.result.color}
+            dark={mix.result.dark}
             start={BEATS.paint}
             stop={BEATS.celebrate - 48}
           />
           <Jar
-            id="red"
+            id="left"
             x={770}
-            color={COLORS.red}
-            dark={COLORS.redDark}
+            color={mix.left.color}
+            dark={mix.left.dark}
             appearAt={BEATS.question + 4}
           />
           <Jar
-            id="yellow"
+            id="right"
             x={1110}
-            color={COLORS.yellow}
-            dark={COLORS.yellowDark}
+            color={mix.right.color}
+            dark={mix.right.dark}
             appearAt={BEATS.question + 28}
           />
-          <Spray />
+          <Spray mix={mix} />
         </svg>
         <Img
           src={staticFile("assets/machine/front.png")}

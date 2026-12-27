@@ -35,9 +35,11 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 
 ## Durum
 
-- `PandiColorMachineTest` (600 kare) gerçek Pandi ve 3D sahneyle hazır; kullanıcı
-  onayı bekleniyor. Ses yok.
-- Sıradaki: onay, sonra yardımcıların katmanları ve mavi + sarı turu.
+- `PandiColorMachineTest` (kırmızı + sarı, 600 kare): kullanıcı **onayladı**.
+  Görünümünü değiştirme.
+- `PandiColorMachineGreen` (mavi + sarı, 600 kare; Lila ve Pamuk): hazır,
+  kullanıcı onayı bekleniyor. Ses yok.
+- Sıradaki: onay, sonra kırmızı + mavi = mor turu ve Fındık'ın katmanları.
 
 ## Dosyalar
 
@@ -47,6 +49,8 @@ Kullanıcıyla Türkçe konuş; ekrandaki tüm metinler Türkçe olsun.
 - `video/src/color-machine/` – sahne ve katman bileşenleri.
 - `video/public/assets/` – üretilen görseller (manifestteki adlarla).
 - `video/tools/split_pandi.py` – Pandi referansını hareketli katmanlara ayırır.
+- `video/tools/split_helpers.py` – yardımcıları katmanlara ayırır; ölçüler `RIGS`
+  içinde. `helper-rigs.json` bu betiğin çıktısıdır, elle düzenleme.
 - `video/tools/render_scene.py` – bahçe, makine ve havucu Blender (`bpy`) ile üretir.
   Katman PNG'lerini elle düzenleme; betiği değiştirip yeniden çalıştır.
 - `karakterler/` – kullanıcının mevcut görselleri. Değiştirme, taşıma, silme.

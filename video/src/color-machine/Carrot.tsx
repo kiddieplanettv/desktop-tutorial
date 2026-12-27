@@ -1,9 +1,11 @@
 import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
-import { BEATS, COLORS, ease } from "./timing";
+import { BEATS, ease, type Mix } from "./timing";
 
 // Görsel alanı: tools/render_scene.py içindeki kırpma ile aynı.
 const BOX = { left: 1390, top: 190, width: 400, height: 780 };
 const TOP = 295; // havuç omzu (kutu içi y)
+const LEAF_TOP = 84;
+const LEAF_BOTTOM = 326;
 const SOIL = 662; // toprağa girdiği yer
 
 const Layer: React.FC<{
@@ -26,7 +28,7 @@ const Layer: React.FC<{
 /** Boyanın alt sınırı: yavaşça inen, birkaç damlası öne geçen dalgalı kenar. */
 const paintEdge = (frame: number, edge: number) => {
   const points: string[] = [];
-  for (let x = 60; x <= 340; x += 7) {
+  for (let x = 11; x <= 389; x += 7) {
     const drip =
       Math.max(0, Math.sin(x / 13 + 0.8)) ** 3 * 22 +
       Math.max(0, Math.sin(x / 29 + 2)) ** 2 * 14;
@@ -37,15 +39,18 @@ const paintEdge = (frame: number, edge: number) => {
 };
 
 /**
- * Havucun gövdesi yukarıdan aşağı turuncuya boyanır.
- * Yapraklar gri kalır: mavi + sarı turunda yeşil olacak.
+ * Kırmızı + sarı turunda gövde turuncuya, mavi + sarı turunda yapraklar yeşile
+ * boyanır; ikisi de yukarıdan aşağı ilerler.
  */
-export const Carrot: React.FC = () => {
+export const Carrot: React.FC<{
+  readonly mix: Mix;
+  readonly painting: "body" | "leaves";
+}> = ({ mix, painting }) => {
   const frame = useCurrentFrame();
   const edge = ease(
     frame,
     [BEATS.paint + 26, BEATS.celebrate - 14],
-    [TOP - 40, SOIL + 12],
+    painting === "body" ? [TOP - 40, SOIL + 12] : [LEAF_TOP - 40, LEAF_BOTTOM],
   );
   const points = paintEdge(frame, edge);
   const wet = ease(
@@ -65,6 +70,38 @@ export const Carrot: React.FC = () => {
   );
   const glow = ease(frame, [BEATS.celebrate, BEATS.celebrate + 24], [0, 1]);
   const sway = Math.sin(frame / 25) * 0.7 + Math.sin(frame / 6) * glow * 0.8;
+
+  const paintedArea = `path("M11 0 L${points.join(" L")} L389 0Z")`;
+  const mask = painting === "body" ? "body-orange" : "leaves-green";
+  // Islak boya parıltısı: yalnızca boyanan parçanın üstünde görünür
+  const wetEdge = (
+    <svg
+      width={BOX.width}
+      height={BOX.height}
+      style={{
+        position: "absolute",
+        opacity: wet,
+        maskImage: `url(${staticFile(`assets/carrot/${mask}.png`)})`,
+        maskSize: "100% 100%",
+      }}
+      fill="none"
+      strokeLinejoin="round"
+    >
+      <path
+        d={`M${points.join(" L")}`}
+        stroke={mix.result.dark}
+        strokeWidth={9}
+        strokeOpacity={0.55}
+      />
+      <path
+        d={`M${points.join(" L")}`}
+        stroke={painting === "body" ? "#ffd9a3" : mix.result.light}
+        strokeWidth={4}
+        strokeOpacity={0.85}
+        style={{ translate: "-1px -7px" }}
+      />
+    </svg>
+  );
 
   return (
     <AbsoluteFill>
@@ -113,6 +150,18 @@ export const Carrot: React.FC = () => {
           }}
         >
           <Layer name="leaves-gray" />
+          {painting === "leaves" ? (
+            <>
+              <Layer
+                name="leaves-green"
+                style={{
+                  filter: "brightness(1.12) saturate(1.12)", // boya rengiyle eşle
+                  clipPath: paintedArea,
+                }}
+              />
+              {wetEdge}
+            </>
+          ) : null}
           <div
             style={{
               position: "absolute",
@@ -126,36 +175,10 @@ export const Carrot: React.FC = () => {
               name="body-orange"
               style={{
                 filter: "brightness(1.18) saturate(1.3)", // boya rengiyle eşle
-                clipPath: `path("M60 0 L${points.join(" L")} L340 0Z")`,
+                clipPath: painting === "body" ? paintedArea : undefined,
               }}
             />
-            {/* Islak boya parıltısı: yalnızca havucun üstünde görünür */}
-            <svg
-              width={BOX.width}
-              height={BOX.height}
-              style={{
-                position: "absolute",
-                opacity: wet,
-                maskImage: `url(${staticFile("assets/carrot/body-orange.png")})`,
-                maskSize: "100% 100%",
-              }}
-              fill="none"
-              strokeLinejoin="round"
-            >
-              <path
-                d={`M${points.join(" L")}`}
-                stroke={COLORS.orangeDark}
-                strokeWidth={9}
-                strokeOpacity={0.55}
-              />
-              <path
-                d={`M${points.join(" L")}`}
-                stroke="#ffd9a3"
-                strokeWidth={4}
-                strokeOpacity={0.85}
-                style={{ translate: "-1px -7px" }}
-              />
-            </svg>
+            {painting === "body" ? wetEdge : null}
           </div>
         </div>
       </div>

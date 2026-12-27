@@ -14,14 +14,31 @@ export const BEATS = {
   end: 600, // 20 sn
 } as const;
 
-export const COLORS = {
-  red: "#ef3b36",
-  yellow: "#ffd62e",
-  orange: "#ff8a1c",
-  redDark: "#b3161d",
-  yellowDark: "#eda400",
-  orangeDark: "#d95a00",
-} as const;
+type Paint = { readonly color: string; readonly dark: string };
+
+/** Bir renk turunun boyaları. spray: akışın kıvrıldığı ve çarptığı nokta. */
+export type Mix = {
+  readonly left: Paint;
+  readonly right: Paint;
+  readonly result: Paint & { readonly light: string };
+  readonly spray: readonly [number, number, number, number];
+};
+
+const YELLOW = { color: "#ffd62e", dark: "#eda400" };
+
+export const ORANGE_MIX: Mix = {
+  left: { color: "#ef3b36", dark: "#b3161d" },
+  right: YELLOW,
+  result: { color: "#ff8a1c", dark: "#d95a00", light: "#ffe3bd" },
+  spray: [1462, 470, 1503, 528], // havucun omzu
+};
+
+export const GREEN_MIX: Mix = {
+  left: { color: "#2b7bf0", dark: "#1450b4" },
+  right: YELLOW,
+  result: { color: "#4fbf3a", dark: "#2b8a22", light: "#dcf7c9" },
+  spray: [1462, 322, 1556, 352], // yaprakların üst bölümü
+};
 
 /** Uçları sabitlenmiş, yumuşak geçişli ara değer. */
 export const ease = (frame: number, input: number[], output: number[]) =>

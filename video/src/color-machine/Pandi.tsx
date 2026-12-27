@@ -1,4 +1,5 @@
 import { Img, staticFile, useCurrentFrame } from "remotion";
+import type { Syllable } from "./speech";
 import { BEATS, ease } from "./timing";
 
 /** Katmanların ortak tuvali: 1254×1254. Koordinatlar bu tuvale göredir. */
@@ -11,32 +12,12 @@ const RIGHT_EYE =
 
 const MOUTHS = 9; // mouth-0 kapalı … mouth-8 tam açık
 
-/**
- * Soru cümlesinin heceleri: [açıklık 0–1, yuvarlak ağız mı].
- * Seslendirme gelince gerçek ses zamanlamasıyla değiştirilecek.
- */
-const SYLLABLES: [number, boolean][] = [
-  [0.4, true], // Bu
-  [0.3, false], // i
-  [0.35, false], // ki
-  [0.5, false], // renk
-  [0.75, false], // ka
-  [0.35, false], // rı
-  [0.35, false], // şın
-  [0.75, false], // ca
-  [0.75, false], // han
-  [0.3, false], // gi
-  [0.5, false], // renk
-  [0.6, true], // o
-  [0.4, true], // lu
-  [0.4, true], // şur
-];
 const SPEECH_START = BEATS.question + 12;
 const FRAMES_PER_SYLLABLE = 5;
 
-const getMouth = (frame: number) => {
+const getMouth = (frame: number, speech: readonly Syllable[]) => {
   const time = (frame - SPEECH_START) / FRAMES_PER_SYLLABLE;
-  const syllable = SYLLABLES[Math.floor(time)];
+  const syllable = speech[Math.floor(time)];
   if (time >= 0 && syllable) {
     const [openness, round] = syllable;
     const shape = Math.sin((time % 1) * Math.PI);
@@ -104,7 +85,9 @@ const lidPath = (
 };
 
 /** Pandi. Tüm katmanlar referans görselden ayrıldı (tools/split_pandi.py). */
-export const Pandi: React.FC = () => {
+export const Pandi: React.FC<{ readonly speech: readonly Syllable[] }> = ({
+  speech,
+}) => {
   const frame = useCurrentFrame();
   const { question, guess, mix, paint, celebrate } = BEATS;
 
@@ -215,7 +198,7 @@ export const Pandi: React.FC = () => {
     wave -
     idle;
 
-  const mouth = getMouth(frame);
+  const mouth = getMouth(frame, speech);
   const lid = getLid(frame);
   const airborne = jump / 88;
 

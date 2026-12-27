@@ -36,31 +36,32 @@ Yürüme veya arkasını dönme için yeni görseller gerekir.
 | `machine/front.png` | 1920×1080, şeffaf | Sıvının önündeki çerçeve, kapaklar, nozul |
 | `carrot/body-gray.png`, `carrot/body-orange.png` | 800×1560, şeffaf | Aynı havuç, iki renk |
 | `carrot/leaves-gray.png` | 800×1560, şeffaf | Gri yapraklar |
+| `carrot/leaves-green.png` | 800×1560, şeffaf | Aynı yaprakların yeşili |
 | `carrot/pot.png` | 800×1560, şeffaf | Saksı |
 
 Tüp camları, borular, bütün sıvılar, “?”, ışık ve parıltılar kodla çizilir.
 
-## 3. Yardımcılar – tek parça görseller hazır, katmanlar planlandı
+## 3. Yardımcılar
 
 Tek parça, şeffaf, 1254×1254: ✅ `helpers/lila.png`, `helpers/pamuk.png`,
 `helpers/findik.png`, `helpers/piti.png`, `helpers/limon.png`
 
-| Karakter | Ayrılacak katmanlar (🔜) | Not |
+### Lila ve Pamuk katmanları (✅) – `tools/split_helpers.py`
+
+`helpers/lila/` ve `helpers/pamuk/` içinde aynı adlarla: `tail`, `body`,
+`ear-left`, `ear-right`, `head`, `mouth-0…8`, `eyes-white`, `iris-left`,
+`iris-right`, `eyelids`, `brow-left`, `brow-right`. Ağızlar dışında hepsi
+1254×1254 ortak tuvaldedir. Bacaklar gövdeyle tek parçadır; yürüyemezler.
+
+### Diğerleri (🔜)
+
+| Karakter | Ortak yüz katmanlarına ek olarak | Not |
 | --- | --- | --- |
-| Hepsi | baş, göz akı, 2 iris, göz kapağı, 2 kaş, ağız dizisi | Pandi'yle aynı yöntem |
-| Lila (inek) | + 2 kulak, kuyruk, gövde | Dört ayak üstünde; kol hareketi yok |
-| Pamuk (kuzu) | + 2 kulak, kuyruk, gövde | Dört ayak üstünde; kol hareketi yok |
-| Fındık (maymun) | + 2 kol, kuyruk, gövde | Pandi gibi işaret edebilir |
-| Pıtı (tavşan) | + 2 kol, 2 kulak, gövde | Kulaklar tepkide oynar |
-| Limon (ördek) | + 2 kanat, gaganın alt parçası, gövde | Ağız yerine gaga açılır |
+| Fındık (maymun) | 2 kol, kuyruk, gövde | Pandi gibi işaret edebilir |
+| Pıtı (tavşan) | 2 kol, 2 kulak, gövde | Kulaklar tepkide oynar |
+| Limon (ördek) | 2 kanat, gaganın alt parçası, gövde | Ağız yerine gaga açılır |
 
-## 4. Mavi + sarı turu (🔜)
-
-| Dosya | Boyut | İçerik |
-| --- | --- | --- |
-| `carrot/leaves-green.png` | 800×1560, şeffaf | Gri yapraklarla aynı modelin yeşili |
-
-## 5. Ses (🔜)
+## 4. Ses (🔜)
 
 Pandi'nin sesi, müzik ve efektler zamanlama onaylandıktan sonra eklenecek. Ağız
 hareketi şu an cümlenin hecelerine göre; gerçek kayda göre yeniden ayarlanacak.

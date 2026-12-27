@@ -412,7 +412,8 @@ def carrot(part):
         sub = o.modifiers.new("s", "SUBSURF")
         sub.render_levels = 1
     elif part.startswith("leaves"):
-        m = mat("leaves", (0.50, 0.53, 0.54), 0.55, sss=0.1)
+        green = part == "leaves-green"
+        m = mat("leaves", (0.07, 0.50, 0.05) if green else (0.50, 0.53, 0.54), 0.55, sss=0.1)
         top = base + Vector((0, 0, 4.02))
         # Dolgun, yuvarlak uçlu yapraklar: önce arkadakiler
         for lean, turn, length, width in ((-0.30, 0.35, 2.05, 0.36), (0.32, 0.35, 2.0, 0.36), (0.0, 0.2, 2.35, 0.42),
@@ -454,6 +455,7 @@ JOBS = {
     "carrot-gray": lambda: carrot("body-gray"),
     "carrot-orange": lambda: carrot("body-orange"),
     "carrot-leaves": lambda: carrot("leaves-gray"),
+    "carrot-leaves-green": lambda: carrot("leaves-green"),
     "carrot-pot": lambda: carrot("pot"),
 }
 wanted = [a for a in sys.argv[1:] if not a.startswith("--")] or list(JOBS)
